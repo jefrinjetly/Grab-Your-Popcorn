@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proceed to Payment</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .payment-summary {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .payment-summary p {
+            margin: 10px 0;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .payment-summary strong {
+            color: #1a1a1a;
+        }
+
+        #selectedSeatsDisplay {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        #totalAmountDisplay {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #28a745;
+            margin-top: 15px;
+        }
+
+        .payment-options {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .payment-options h3 {
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .payment-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: calc(100% - 20px);
+            padding: 15px;
+            margin: 10px auto;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+        }
+
+        .payment-btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .payment-btn.upi {
+            background-color: #673AB7;
+        }
+
+        .payment-btn.upi:hover {
+            background-color: #512DA8;
+        }
+
+        .payment-btn.card {
+            background-color: #dc3545;
+        }
+
+        .payment-btn.card:hover {
+            background-color: #c82333;
+        }
+
+        .payment-btn svg {
+            margin-right: 10px;
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .message-box-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .message-box-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .message-box {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .message-box-overlay.show .message-box {
+            transform: translateY(0);
+        }
+
+        .message-box h4 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .message-box p {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .message-box .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .message-box .close-btn:hover {
+            color: #333;
+        }
+
+        .message-box .payment-option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .message-box .payment-option-list button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ced4da;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .message-box .payment-option-list button:hover {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .message-box .payment-option-list button svg {
+            margin-right: 8px;
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .card-details-form {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .card-details-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .card-details-form input {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .card-details-form .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card-details-form .row > div {
+            flex: 1;
+        }
+
+        .card-details-form button {
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.2s ease;
+        }
+
+        .card-details-form button:hover {
+            background-color: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .payment-summary, .payment-options {
+                width: 95%;
+                padding: 20px;
+            }
+            .payment-summary p {
+                font-size: 1em;
+            }
+            .payment-btn {
+                font-size: 16px;
+                padding: 12px;
+            }
+            .payment-btn svg {
+                width: 20px;
+                height: 20px;
+                margin-right: 8px;
+            }
+            .message-box {
+                padding: 25px;
+            }
+            .message-box .payment-option-list button {
+                font-size: 0.95em;
+                padding: 8px 12px;
+            }
+            .card-details-form input {
+                width: calc(100% - 20px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            h2 {
+                font-size: 1.5em;
+            }
+            .payment-summary, .payment-options {
+                padding: 15px;
+            }
+            .payment-summary p {
+                font-size: 0.9em;
+            }
+            .payment-btn {
+                font-size: 15px;
+                padding: 10px;
+            }
+            .payment-btn svg {
+                width: 18px;
+                height: 18px;
+                margin-right: 6px;
+            }
+            .message-box {
+                padding: 20px;
+            }
+            .message-box .close-btn {
+                font-size: 20px;
+                top: 8px;
+                right: 10px;
+            }
+            .message-box .payment-option-list button {
+                font-size: 0.9em;
+                padding: 7px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Payment Details</h2>
+
+    <div class="payment-summary">
+        <p>You have selected: <span id="selectedSeatsDisplay"></span></p>
+        <p id="totalAmountDisplay">Total Amount: ₹0</p>
+    </div>
+
+    <div class="payment-options">
+        <h3>Choose your Payment Method</h3>
+        <button class="payment-btn" onclick="showPaymentOptions('Net Banking')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.31L18.6 7 12 9.69 5.4 7 12 4.31zM4 8.46l7 3.5v7.08l-7-3.5V8.46zm9 10.62V12.31l7-3.5v7.08l-7 3.5z"/></svg>
+            Pay with Net Banking
+        </button>
+        <button class="payment-btn upi" onclick="showPaymentOptions('UPI')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h8v2H8V8zm0 4h8v2H8v-2zm0 4h8v2H8v-2zM18 10h2v2h-2v-2zm0 4h2v2h-2v-2zm0-8h2v2h-2V6z"/></svg>
+            Pay with UPI
+        </button>
+        <button class="payment-btn card" onclick="showPaymentOptions('Card Payment')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            Pay with Card
+        </button>
+    </div>
+
+    <div id="messageBoxOverlay" class="message-box-overlay">
+        <div class="message-box">
+            <button class="close-btn" onclick="hideMessageBox()">&times;</button>
+            <h4 id="messageBoxTitle"></h4>
+            <div id="messageBoxContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function showMessageBox(title, contentHtml) {
+            document.getElementById('messageBoxTitle').textContent = title;
+            document.getElementById('messageBoxContent').innerHTML = contentHtml;
+            document.getElementById('messageBoxOverlay').classList.add('show');
+        }
+
+        function hideMessageBox() {
+            document.getElementById('messageBoxOverlay').classList.remove('show');
+            document.getElementById('messageBoxContent').innerHTML = '';
+        }
+
+        function getQueryParams() {
+            const params = {};
+            window.location.search.substring(1).split('&').forEach(param => {
+                const parts = param.split('=');
+                if (parts.length === 2) {
+                    params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
+                }
+            });
+            return params;
+        }
+
+        function simulatePayment(method, option = '') {
+            let message = '';
+            if (method === 'Net Banking') {
+                message = `Redirecting to ${option}'s net banking portal...`;
+            } else if (method === 'UPI') {
+                message = `Opening ${option} app...`;
+            } else if (method === 'Card Payment') {
+                message = 'Processing card payment...';
+            }
+            
+            showMessageBox('Payment Processing', message);
+            setTimeout(() => {
+                showMessageBox('Payment Status', `${method} payment via ${option || 'card details'} simulated successfully! (In a real app, redirection/processing would occur.)`);
+            }, 2000);
+        }
+
+        function showPaymentOptions(method) {
+            let contentHtml = '';
+            let title = '';
+
+            if (method === 'Net Banking') {
+                title = 'Select Your Bank';
+                const banks = [
+                    { name: 'State Bank of India', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003366"><circle cx="12" cy="12" r="10"/><path fill="#FFFFFF" d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zM12 7.5L9 12h6L12 7.5z"/></svg>' },
+                    { name: 'HDFC Bank', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#E4002B"><rect x="2" y="2" width="20" height="20" rx="4"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#FFFFFF" font-weight="bold">HDFC</text></svg>' },
+                    { name: 'ICICI Bank', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#004C93"/><rect x="12" y="2" width="10" height="20" rx="4" fill="#FF6600"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#FFFFFF" font-weight="bold">ICICI</text></svg>' },
+                    { name: 'Axis Bank', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#990000"><polygon points="12 2 2 22 22 22 12 2"/><path fill="#FFFFFF" d="M12 5L6 18h12L12 5z"/></svg>' },
+                    { name: 'IOB Bank', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#005691"><rect x="2" y="2" width="20" height="20" rx="4"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#FFFFFF" font-weight="bold">IOB</text></svg>' }
+                ];
+                contentHtml = '<div class="payment-option-list">';
+                banks.forEach(bank => {
+                    contentHtml += `<button onclick="simulatePayment('Net Banking', '${bank.name}')">${bank.icon}${bank.name}</button>`;
+                });
+                contentHtml += '</div>';
+            } else if (method === 'UPI') {
+                title = 'Select UPI App';
+                const upiApps = [
+                    { name: 'Google Pay', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4285F4"/><path d="M12 7.5c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5z" fill="#FBBC05"/><path d="M12 7.5c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5z" fill="#EA4335" transform="rotate(45 12 12)"/><path d="M12 7.5c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5z" fill="#34A853" transform="rotate(90 12 12)"/></svg>' },
+                    { name: 'PhonePe', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#800080"><circle cx="12" cy="12" r="10"/><path fill="#FFFFFF" d="M10 7h4v10h-4zM12 4l-8 8 8 8 8-8-8-8z"/></svg>' },
+                    { name: 'Paytm', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FF0000"><rect x="2" y="2" width="20" height="20" rx="4"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#FFFFFF" font-weight="bold">Paytm</text></svg>' },
+                    { name: 'BHIM UPI', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#00008B"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-4.42 3.58-8 8-8s8 3.58 8 8c0 4.08-3.05 7.44-7 7.93V12h-1v7.93zM12 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" fill="#FFFFFF"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#FFFFFF" font-weight="bold">₹</text></svg>' }
+                ];
+                contentHtml = '<div class="payment-option-list">';
+                upiApps.forEach(app => {
+                    contentHtml += `<button onclick="simulatePayment('UPI', '${app.name}')">${app.icon}${app.name}</button>`;
+                });
+                contentHtml += '</div>';
+            } else if (method === 'Card Payment') {
+                title = 'Enter Card Details';
+                contentHtml = `
+                    <div class="card-details-form">
+                        <label for="cardNumber">Card Number</label>
+                        <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+
+                        <div class="row">
+                            <div>
+                                <label for="expiryDate">Expiry Date</label>
+                                <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div>
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" placeholder="XXX" maxlength="4">
+                            </div>
+                        </div>
+                        <button onclick="simulatePayment('Card Payment')">Pay Now</button>
+                    </div>
+                `;
+            }
+            showMessageBox(title, contentHtml);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = getQueryParams();
+            const seats = params.seats || 'None';
+            const total = params.total || '0';
+
+            document.getElementById('selectedSeatsDisplay').textContent = seats;
+            document.getElementById('totalAmountDisplay').textContent = `Total Amount: ₹${total}`;
+        });
+    </script>
+</body>
+</html>

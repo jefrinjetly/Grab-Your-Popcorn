@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cancel Booking – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.cancel-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;
+  padding:40px 20px;
+  background:radial-gradient(ellipse at 50% 20%,rgba(239,68,68,.08) 0%,transparent 55%), var(--bg);}
+.cancel-card{max-width:540px;width:100%;background:rgba(255,255,255,.03);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.07);border-radius:24px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.5);animation:cardReveal .4s ease both;}
+@keyframes cardReveal{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.cancel-header{background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(220,38,38,.05));
+  padding:28px 32px;border-bottom:1px solid rgba(255,255,255,.06);}
+.cancel-header h1{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:900;margin:0 0 5px;
+  display:flex;align-items:center;gap:10px;}
+.cancel-header p{color:var(--txt2);font-size:.875rem;margin:0;}
+.cancel-body{padding:28px 32px;}
+.movie-summary{display:flex;gap:14px;align-items:center;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;padding:16px 18px;margin-bottom:22px;}
+.movie-icon{width:48px;height:48px;background:rgba(229,9,20,.15);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.movie-dets h3{font-family:'Outfit',sans-serif;font-size:1rem;font-weight:800;margin:0 0 4px;}
+.movie-dets p{color:var(--txt2);font-size:.8rem;margin:2px 0;}
+/* Warning box */
+.warn-box{background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);
+  border-radius:12px;padding:14px 18px;margin-bottom:22px;
+  font-size:.83rem;color:#fbbf24;line-height:1.65;}
+.warn-box ul{margin:8px 0 0 18px;padding:0;}
+.warn-box ul li{margin-bottom:4px;}
+/* Reason */
+.fgroup{margin-bottom:18px;}
+.fgroup label{display:block;font-size:.73rem;font-weight:700;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.fgroup textarea{width:100%;padding:12px 14px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);border-radius:10px;
+  color:var(--txt1);font-size:.88rem;font-family:'Inter',sans-serif;
+  resize:vertical;min-height:90px;transition:.2s;outline:none;box-sizing:border-box;}
+.fgroup textarea:focus{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.03);box-shadow:0 0 0 3px rgba(239,68,68,.08);}
+.fgroup textarea::placeholder{color:var(--txt3);}
+/* Buttons */
+.cancel-actions{display:flex;gap:10px;margin-top:4px;}
+.btn-danger{flex:1;padding:13px;background:linear-gradient(135deg,#dc2626,#b91c1c);
+  border:none;border-radius:11px;color:#fff;font-size:.92rem;font-weight:800;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:.25s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 4px 16px rgba(220,38,38,.35);}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(220,38,38,.5);}
+.btn-back{flex:1;padding:13px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:11px;color:var(--txt1);
+  font-size:.92rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
+  transition:.2s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-back:hover{background:rgba(255,255,255,.1);color:var(--txt1);}
+</style>
+{% endblock %}
+{% block content %}
+<div class="cancel-wrap">
+  <div class="cancel-card">
+    <div class="cancel-header">
+      <h1><span style="color:#f87171">⚠️</span>Cancel Booking</h1>
+      <p>Are you sure? This action cannot be undone.</p>
+    </div>
+    <div class="cancel-body">
+      <div class="movie-summary">
+        <div class="movie-icon">🎬</div>
+        <div class="movie-dets">
+          <h3>{{ booking.show.movie.title }}</h3>
+          <p>{{ booking.show.screen.theatre.name }}, {{ booking.show.screen.theatre.city }}</p>
+          <p>{{ booking.show.show_date|date:"D, d M Y" }} · {{ booking.show.show_time|time:"g:i A" }}</p>
+          <p style="margin-top:5px;">
+            {% for bs in booking.booked_seats.all %}<span style="background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.2);border-radius:5px;padding:1px 7px;font-size:.72rem;font-weight:700;color:#ff6b6b;margin-right:4px;">{{ bs.seat.get_label }}</span>{% endfor %}
+          </p>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        ⚠️ <strong>Before you cancel:</strong>
+        <ul>
+          <li>Cancellations are allowed up to <strong>2 hours before</strong> the show.</li>
+          <li>Convenience fee (₹{{ convenience_fee }}) is <strong>non-refundable</strong>.</li>
+          <li>Refund of <strong>₹{{ refund_amount }}</strong> will be processed in 5–7 business days.</li>
+          <li>Booking ID: <strong>{{ booking.get_booking_ref }}</strong></li>
+        </ul>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="fgroup">
+          <label>Reason for Cancellation (optional)</label>
+          <textarea name="reason" placeholder="e.g. Change of plans, emergency, etc."></textarea>
+        </div>
+        <div class="cancel-actions">
+          <a href="{% url 'my_bookings' %}" class="btn-back"><i class="fas fa-arrow-left"></i>Keep Booking</a>
+          <button type="submit" class="btn-danger" id="cancel-btn">
+            <i class="fas fa-times-circle"></i>Confirm Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('cancel-btn').addEventListener('click',function(){
+  this.innerHTML='<i class="fas fa-spinner fa-spin"></i> Cancelling…';
+  this.disabled=true;
+  setTimeout(()=>this.closest('form').submit(),100);
+});
+</script>
+{% endblock %}

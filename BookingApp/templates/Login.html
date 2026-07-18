@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sign In – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background:radial-gradient(ellipse at 70% 10%,rgba(229,9,20,.12) 0%,transparent 55%),
+             radial-gradient(ellipse at 20% 90%,rgba(88,28,135,.1) 0%,transparent 50%), var(--bg);}
+.auth-card{background:rgba(255,255,255,.03);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);
+  border-radius:24px;padding:44px 40px;width:100%;max-width:440px;
+  box-shadow:0 32px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);
+  animation:cardReveal .5s cubic-bezier(.34,1.2,.64,1);}
+@keyframes cardReveal{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo-icon{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#e50914,#c40812);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;
+  box-shadow:0 8px 28px rgba(229,9,20,.45);}
+.auth-logo h1{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;margin:0 0 5px;letter-spacing:-.02em;}
+.auth-logo p{color:var(--txt2);font-size:.875rem;margin:0;}
+.fgroup{margin-bottom:18px;}
+.fgroup label{display:block;font-size:.75rem;font-weight:700;color:var(--txt2);margin-bottom:7px;
+  text-transform:uppercase;letter-spacing:.07em;}
+.fgroup input{width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;color:var(--txt1);font-size:.92rem;font-family:'Inter',sans-serif;
+  transition:.25s;box-sizing:border-box;outline:none;}
+.fgroup input:focus{border-color:rgba(229,9,20,.5);background:rgba(229,9,20,.05);box-shadow:0 0 0 3px rgba(229,9,20,.12);}
+.fgroup input::placeholder{color:var(--txt3);}
+.ferror{font-size:.75rem;color:#f87171;margin-top:5px;display:flex;align-items:center;gap:5px;}
+.err-banner{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:10px;
+  padding:12px 16px;color:#f87171;font-size:.85rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#e50914,#c40812);
+  border:none;border-radius:12px;color:#fff;font-size:1rem;font-weight:800;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:.25s;
+  letter-spacing:.04em;box-shadow:0 6px 24px rgba(229,9,20,.4);}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(229,9,20,.55);}
+.auth-footer{text-align:center;margin-top:22px;font-size:.875rem;color:var(--txt2);}
+.auth-footer a{color:var(--red);font-weight:700;}
+.auth-footer a:hover{text-decoration:underline;}
+.divider-line{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--txt3);font-size:.78rem;}
+.divider-line::before,.divider-line::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;}
+.feat-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;
+  padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--txt2);}
+.feat-item i{color:var(--red);font-size:.85rem;width:14px;text-align:center;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🍿</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to continue booking your movies</p>
+    </div>
+    {% if messages %}{% for msg in messages %}<div class="err-banner"><i class="fas fa-circle-xmark"></i>{{ msg }}</div>{% endfor %}{% endif %}
+    {% if form.non_field_errors %}<div class="err-banner"><i class="fas fa-circle-xmark"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="fgroup">
+        <label>Email Address</label>
+        <input type="email" name="username" value="{{ form.username.value|default:'' }}"
+               placeholder="your@email.com" required autofocus autocomplete="email">
+        {% if form.username.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="fgroup">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+        {% if form.password.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+      <button type="submit" class="btn-submit" id="login-btn">
+        <i class="fas fa-sign-in-alt"></i> Sign In to GrabYourPopcorn
+      </button>
+    </form>
+    <div class="divider-line">new here?</div>
+    <div class="auth-footer">
+      <a href="{% url 'signup' %}">Create a free account →</a>
+    </div>
+    <div class="features">
+      <div class="feat-item"><i class="fas fa-ticket-alt"></i>Instant booking</div>
+      <div class="feat-item"><i class="fas fa-chair"></i>Choose your seat</div>
+      <div class="feat-item"><i class="fas fa-envelope"></i>Email alerts</div>
+      <div class="feat-item"><i class="fas fa-times-circle"></i>Easy cancellation</div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('login-btn').addEventListener('click',function(){
+  this.innerHTML='<i class="fas fa-spinner fa-spin"></i> Signing in…';
+  this.disabled=true;
+  setTimeout(()=>this.closest('form').submit(),100);
+});
+</script>
+{% endblock %}

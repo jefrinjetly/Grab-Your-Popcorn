@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sign Up – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background:radial-gradient(ellipse at 70% 10%,rgba(229,9,20,.12) 0%,transparent 55%),
+             radial-gradient(ellipse at 20% 90%,rgba(88,28,135,.1) 0%,transparent 50%), var(--bg);}
+.auth-card{background:rgba(255,255,255,.03);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);
+  border-radius:24px;padding:44px 40px;width:100%;max-width:520px;
+  box-shadow:0 32px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);
+  animation:cardReveal .5s cubic-bezier(.34,1.2,.64,1);}
+@keyframes cardReveal{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo-icon{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#e50914,#c40812);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;
+  box-shadow:0 8px 28px rgba(229,9,20,.45);}
+.auth-logo h1{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;margin:0 0 5px;letter-spacing:-.02em;}
+.auth-logo p{color:var(--txt2);font-size:.875rem;margin:0;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fgroup{margin-bottom:16px;}
+.fgroup.full{grid-column:1/-1;}
+.fgroup label{display:block;font-size:.75rem;font-weight:700;color:var(--txt2);margin-bottom:7px;
+  text-transform:uppercase;letter-spacing:.07em;}
+.fgroup input{width:100%;padding:12px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;color:var(--txt1);font-size:.92rem;font-family:'Inter',sans-serif;
+  transition:.25s;box-sizing:border-box;outline:none;}
+.fgroup input:focus{border-color:rgba(229,9,20,.5);background:rgba(229,9,20,.05);
+  box-shadow:0 0 0 3px rgba(229,9,20,.12);}
+.fgroup input::placeholder{color:var(--txt3);}
+.ferror{font-size:.75rem;color:#f87171;margin-top:5px;display:flex;align-items:center;gap:5px;}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#e50914,#c40812);
+  border:none;border-radius:12px;color:#fff;font-size:1rem;font-weight:800;
+  font-family:'Inter',sans-serif;cursor:pointer;margin-top:8px;transition:.25s;
+  letter-spacing:.04em;box-shadow:0 6px 24px rgba(229,9,20,.4);}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(229,9,20,.55);}
+.auth-footer{text-align:center;margin-top:22px;font-size:.875rem;color:var(--txt2);}
+.auth-footer a{color:var(--red);font-weight:700;}
+.auth-footer a:hover{text-decoration:underline;}
+.divider-line{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--txt3);font-size:.78rem;}
+.divider-line::before,.divider-line::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.hint{font-size:.72rem;color:var(--txt3);margin-top:4px;}
+.err-banner{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:10px;
+  padding:12px 16px;color:#f87171;font-size:.85rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🍿</div>
+      <h1>Create Account</h1>
+      <p>Join GrabYourPopcorn and start booking instantly</p>
+    </div>
+    {% if messages %}{% for msg in messages %}
+    <div class="err-banner"><i class="fas fa-circle-xmark"></i>{{ msg }}</div>
+    {% endfor %}{% endif %}
+    {% if form.non_field_errors %}
+    <div class="err-banner"><i class="fas fa-circle-xmark"></i>{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="fgroup">
+          <label>First Name</label>
+          <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" placeholder="John" required>
+          {% if form.first_name.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="fgroup">
+          <label>Last Name</label>
+          <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" placeholder="Doe">
+        </div>
+      </div>
+      <div class="fgroup">
+        <label>Email Address <small style="color:var(--txt3);text-transform:none;font-weight:400;">(used to sign in)</small></label>
+        <input type="email" name="email" value="{{ form.email.value|default:'' }}" placeholder="your@email.com" required autocomplete="email">
+        {% if form.email.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="fgroup">
+        <label>Phone Number <small style="color:var(--txt3);text-transform:none;font-weight:400;">(optional)</small></label>
+        <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" placeholder="+91 9876543210">
+        {% if form.phone.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.phone.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-row">
+        <div class="fgroup">
+          <label>Password</label>
+          <input type="password" name="password1" placeholder="Min. 8 characters" required autocomplete="new-password">
+          {% if form.password1.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.password1.errors.0 }}</div>{% endif %}
+          <div class="hint">Use letters, numbers &amp; symbols</div>
+        </div>
+        <div class="fgroup">
+          <label>Confirm Password</label>
+          <input type="password" name="password2" placeholder="Repeat password" required autocomplete="new-password">
+          {% if form.password2.errors %}<div class="ferror"><i class="fas fa-circle-xmark"></i>{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn-submit" id="signup-btn">
+        <i class="fas fa-ticket-alt"></i> Create My Account
+      </button>
+    </form>
+    <div class="divider-line">already a member?</div>
+    <div class="auth-footer">
+      <a href="{% url 'login' %}">Sign in to your account →</a>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('signup-btn').addEventListener('click',function(){
+  this.innerHTML='<i class="fas fa-spinner fa-spin"></i> Creating account…';
+  this.disabled=true;
+  setTimeout(()=>{this.closest('form').submit();},100);
+});
+</script>
+{% endblock %}

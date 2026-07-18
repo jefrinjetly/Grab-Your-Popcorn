@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Cancellation Policy – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.info-page{max-width:820px;margin:44px auto;padding:0 20px 80px;}
+.info-hero{text-align:center;margin-bottom:48px;}
+.info-hero .badge{display:inline-flex;align-items:center;gap:7px;padding:6px 18px;
+  border-radius:20px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.25);
+  color:#fbbf24;font-size:.78rem;font-weight:700;margin-bottom:16px;}
+.info-hero h1{font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:900;margin-bottom:12px;letter-spacing:-.02em;}
+.info-hero p{color:var(--txt2);font-size:1rem;max-width:540px;margin:0 auto;}
+.policy-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:28px 32px;margin-bottom:16px;}
+.policy-card h2{font-family:'Outfit',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;}
+.policy-card h2 .hbadge{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.policy-card p,.policy-card li{color:var(--txt2);font-size:.9rem;line-height:1.8;margin-bottom:6px;}
+.policy-card ul{margin-left:18px;}
+.refund-table{width:100%;border-collapse:collapse;margin-top:12px;}
+.refund-table th{background:rgba(255,255,255,.05);color:var(--txt2);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;
+  padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);}
+.refund-table td{padding:12px 14px;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.04);}
+.refund-table tr:last-child td{border-bottom:none;}
+.tag-green{background:rgba(34,197,94,.12);color:#4ade80;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700;}
+.tag-yellow{background:rgba(245,166,35,.12);color:#fbbf24;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700;}
+.tag-red{background:rgba(239,68,68,.12);color:#f87171;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700;}
+.alert-box{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);border-radius:12px;
+  padding:16px 20px;font-size:.88rem;color:#fbbf24;display:flex;gap:10px;margin-top:16px;line-height:1.65;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="info-page">
+  <div class="info-hero">
+    <div class="badge"><i class="fas fa-undo-alt"></i>Policy</div>
+    <h1>Cancellation Policy</h1>
+    <p>We want your experience to be stress-free. Here's everything you need to know about cancellations and refunds.</p>
+  </div>
+
+  <div class="policy-card">
+    <h2><div class="hbadge" style="background:rgba(34,197,94,.15);color:#4ade80;"><i class="fas fa-table"></i></div>Refund Schedule</h2>
+    <table class="refund-table">
+      <thead>
+        <tr><th>Cancellation Time</th><th>Refund Amount</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>More than 24 hours before showtime</td><td>100% of ticket price</td><td><span class="tag-green">Full Refund</span></td></tr>
+        <tr><td>12–24 hours before showtime</td><td>75% of ticket price</td><td><span class="tag-yellow">Partial Refund</span></td></tr>
+        <tr><td>2–12 hours before showtime</td><td>50% of ticket price</td><td><span class="tag-yellow">Partial Refund</span></td></tr>
+        <tr><td>Less than 2 hours before showtime</td><td>No refund</td><td><span class="tag-red">Non-Refundable</span></td></tr>
+      </tbody>
+    </table>
+    <div class="alert-box"><i class="fas fa-info-circle" style="margin-top:2px;flex-shrink:0;"></i>
+      The convenience fee (charged at time of booking) is <strong>non-refundable</strong> in all cases.</div>
+  </div>
+
+  <div class="policy-card">
+    <h2><div class="hbadge" style="background:rgba(229,9,20,.15);color:#ff6b6b;"><i class="fas fa-list"></i></div>How to Cancel</h2>
+    <ul>
+      <li>Go to <strong>My Bookings</strong> from the navigation menu</li>
+      <li>Find the booking you want to cancel under the <strong>Upcoming</strong> tab</li>
+      <li>Click the <strong>Cancel</strong> button and confirm your cancellation</li>
+      <li>You will receive an email confirmation with refund details</li>
+    </ul>
+  </div>
+
+  <div class="policy-card">
+    <h2><div class="hbadge" style="background:rgba(59,130,246,.15);color:#60a5fa;"><i class="fas fa-clock"></i></div>Refund Processing Time</h2>
+    <p>Approved refunds are processed back to your original payment method within <strong>5–7 business days</strong>. Processing times may vary depending on your bank or payment provider.</p>
+  </div>
+
+  <div class="policy-card">
+    <h2><div class="hbadge" style="background:rgba(245,166,35,.15);color:#fbbf24;"><i class="fas fa-exclamation-triangle"></i></div>Non-Cancellable Scenarios</h2>
+    <ul>
+      <li>Bookings where the show has already started or ended</li>
+      <li>Partially used tickets (e.g., multi-show passes)</li>
+      <li>Promotional or discounted bookings marked as non-refundable</li>
+      <li>Bookings for special events or premieres (stated at time of booking)</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

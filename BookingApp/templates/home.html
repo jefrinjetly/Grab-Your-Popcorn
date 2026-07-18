@@ -1,0 +1,509 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}GrabYourPopcorn – Book Movie Tickets Online{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ════════════════════════════════════
+   HERO SLIDER
+════════════════════════════════════ */
+.hero-section {
+  position:relative; height:88vh; min-height:560px; max-height:780px;
+  overflow:hidden;
+}
+.hero-slides { position:absolute; inset:0; }
+.hero-slide {
+  position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease;
+  display:flex; align-items:flex-end;
+}
+.hero-slide.active { opacity:1; }
+.slide-bg {
+  position:absolute; inset:0;
+  background-size:cover; background-position:center 15%;
+  transform:scale(1.05);
+  transition:transform 8s ease;
+}
+.hero-slide.active .slide-bg { transform:scale(1); }
+.slide-bg::after {
+  content:''; position:absolute; inset:0;
+  background:
+    linear-gradient(to right, rgba(8,8,16,.98) 0%, rgba(8,8,16,.75) 45%, rgba(8,8,16,.2) 100%),
+    linear-gradient(to top,   rgba(8,8,16,1) 0%, rgba(8,8,16,.4) 35%, transparent 65%);
+}
+.hero-content {
+  position:relative; z-index:10; padding:0 64px 72px;
+  max-width:680px;
+}
+
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(229,9,20,.15); border:1px solid rgba(229,9,20,.3);
+  color:#ff6b6b; padding:5px 14px; border-radius:40px;
+  font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+  margin-bottom:18px;
+}
+.hero-title {
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2.2rem,5vw,3.8rem); font-weight:900;
+  line-height:1.05; margin-bottom:16px; letter-spacing:-.02em;
+  text-shadow:0 4px 32px rgba(0,0,0,.5);
+}
+.hero-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.hero-tag {
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+  color:var(--txt2); padding:4px 12px; border-radius:6px; font-size:.8rem;
+}
+.hero-desc {
+  color:rgba(255,255,255,.65); font-size:.95rem; line-height:1.7;
+  margin-bottom:28px; max-width:500px;
+}
+.hero-actions { display:flex; gap:14px; flex-wrap:wrap; }
+
+/* Slider controls */
+.hero-dots {
+  position:absolute; bottom:28px; left:64px; z-index:20;
+  display:flex; gap:8px; align-items:center;
+}
+.hero-dot {
+  width:6px; height:6px; border-radius:3px;
+  background:rgba(255,255,255,.3); cursor:pointer; transition:.4s;
+  border:none;
+}
+.hero-dot.active { width:28px; background:var(--red); }
+.hero-arrows {
+  position:absolute; right:40px; bottom:28px; z-index:20;
+  display:flex; gap:10px;
+}
+.hero-arrow {
+  width:44px; height:44px; border-radius:50%;
+  background:rgba(255,255,255,.1); backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.15);
+  color:#fff; cursor:pointer; font-size:.9rem;
+  display:flex; align-items:center; justify-content:center; transition:.2s;
+}
+.hero-arrow:hover { background:var(--red); border-color:var(--red); transform:scale(1.1); }
+
+/* ════════════════════════════════════
+   QUICK STATS BAR
+════════════════════════════════════ */
+.stats-bar {
+  background:rgba(14,14,26,.97); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border); padding:16px 64px;
+  display:flex; gap:0; align-items:stretch;
+}
+.stat-item {
+  flex:1; display:flex; align-items:center; gap:12px;
+  padding:0 24px; position:relative;
+}
+.stat-item:not(:last-child)::after {
+  content:''; position:absolute; right:0; top:10%; bottom:10%;
+  width:1px; background:var(--border);
+}
+.stat-icon {
+  width:40px; height:40px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+}
+.stat-icon.red   { background:rgba(229,9,20,.15); }
+.stat-icon.gold  { background:rgba(245,166,35,.15); }
+.stat-icon.green { background:rgba(34,197,94,.15); }
+.stat-icon.blue  { background:rgba(59,130,246,.15); }
+.stat-num { font-family:'Outfit',sans-serif; font-size:1.3rem; font-weight:800; line-height:1; }
+.stat-lbl { font-size:.75rem; color:var(--txt2); margin-top:2px; }
+
+/* ════════════════════════════════════
+   FILTER STRIP
+════════════════════════════════════ */
+.filter-strip {
+  padding:20px 64px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+}
+.filter-label { font-size:.8rem; font-weight:700; color:var(--txt3); text-transform:uppercase; letter-spacing:.06em; margin-right:6px; }
+.filter-chip {
+  padding:7px 18px; border-radius:40px; font-size:.82rem; font-weight:600;
+  border:1px solid var(--border); background:var(--surface);
+  color:var(--txt2); cursor:pointer; transition:.2s; text-decoration:none;
+  white-space:nowrap;
+}
+.filter-chip:hover { color:var(--txt1); border-color:rgba(229,9,20,.4); background:rgba(229,9,20,.08); }
+.filter-chip.active { background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 4px 16px rgba(229,9,20,.35); }
+.filter-sep { width:1px; height:24px; background:var(--border); flex-shrink:0; margin:0 4px; }
+
+/* ════════════════════════════════════
+   MOVIE SECTIONS
+════════════════════════════════════ */
+.content-area { padding:48px 64px; }
+
+/* Horizontal scroll row */
+.movie-row { margin-bottom:52px; }
+.movie-row-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.movie-row-title {
+  font-family:'Outfit',sans-serif; font-size:1.3rem; font-weight:800;
+  display:flex; align-items:center; gap:10px;
+}
+.row-badge {
+  width:30px; height:30px; border-radius:8px; font-size:.85rem;
+  display:flex; align-items:center; justify-content:center;
+}
+.row-badge.red   { background:rgba(229,9,20,.2); }
+.row-badge.gold  { background:rgba(245,166,35,.2); }
+.row-badge.blue  { background:rgba(59,130,246,.2); }
+.see-all {
+  font-size:.82rem; font-weight:600; color:var(--txt2);
+  display:flex; align-items:center; gap:5px;
+  padding:6px 14px; border-radius:40px; border:1px solid var(--border);
+  background:var(--surface); transition:.2s;
+}
+.see-all:hover { color:var(--red); border-color:rgba(229,9,20,.35); background:rgba(229,9,20,.06); }
+
+/* Grid for featured/all */
+.movie-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+  gap:20px;
+}
+
+/* ── THE MOVIE CARD ── */
+.movie-card {
+  border-radius:16px; overflow:hidden; cursor:pointer;
+  transition:.35s cubic-bezier(.25,.46,.45,.94);
+  position:relative; background:var(--bg3);
+  border:1px solid var(--border);
+}
+.movie-card:hover {
+  transform:translateY(-10px) scale(1.02);
+  border-color:rgba(229,9,20,.5);
+  box-shadow:0 24px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(229,9,20,.2);
+}
+
+/* Poster */
+.card-poster {
+  position:relative; width:100%; padding-top:148%;
+  overflow:hidden; background:var(--bg3);
+}
+.card-poster img {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; transition:.5s ease;
+}
+.movie-card:hover .card-poster img { transform:scale(1.08); }
+
+/* Poster overlay on hover */
+.card-hover-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(8,8,16,1) 0%, rgba(8,8,16,.7) 30%, rgba(8,8,16,.1) 60%, transparent 100%);
+  opacity:0; transition:.35s;
+  display:flex; flex-direction:column; justify-content:flex-end; padding:16px;
+}
+.movie-card:hover .card-hover-overlay { opacity:1; }
+.overlay-actions { display:flex; flex-direction:column; gap:8px; transform:translateY(12px); transition:.35s; }
+.movie-card:hover .overlay-actions { transform:translateY(0); }
+.overlay-btn-book {
+  width:100%; padding:10px; background:linear-gradient(135deg,#e50914,#c40812);
+  border:none; border-radius:10px; color:#fff;
+  font-size:.85rem; font-weight:700; font-family:'Inter',sans-serif; cursor:pointer;
+  box-shadow:0 4px 16px rgba(229,9,20,.5); transition:.2s;
+}
+.overlay-btn-book:hover { transform:scale(1.03); }
+.overlay-meta { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+.overlay-tag {
+  background:rgba(255,255,255,.12); border-radius:4px;
+  padding:3px 8px; font-size:.72rem; color:rgba(255,255,255,.8);
+}
+
+/* Badges on poster */
+.card-badge {
+  position:absolute; z-index:5;
+  font-size:.68rem; font-weight:800; letter-spacing:.04em;
+  padding:4px 9px; border-radius:6px;
+}
+.card-badge.rating { top:10px; left:10px; background:rgba(0,0,0,.7); color:var(--gold); border:1px solid rgba(245,166,35,.3); }
+.card-badge.featured { top:10px; right:10px; background:var(--red); color:#fff; box-shadow:0 2px 10px rgba(229,9,20,.5); }
+.card-badge.lang { bottom:10px; right:10px; background:rgba(59,130,246,.25); color:#93c5fd; border:1px solid rgba(59,130,246,.3); }
+
+/* Card info */
+.card-info { padding:14px 14px 16px; }
+.card-title {
+  font-size:.95rem; font-weight:700; color:var(--txt1);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  margin-bottom:5px;
+}
+.card-sub { font-size:.76rem; color:var(--txt2); display:flex; align-items:center; gap:6px; }
+.card-dot { width:3px; height:3px; border-radius:50%; background:var(--txt3); }
+
+/* ── LARGE FEATURE CARD ── */
+.movie-card.featured-card {
+  grid-column:span 2; display:grid; grid-template-columns:1fr 1fr;
+  border-radius:20px;
+}
+.movie-card.featured-card .card-poster { padding-top:0; height:100%; min-height:340px; }
+.movie-card.featured-card .card-info { padding:28px; display:flex; flex-direction:column; justify-content:flex-end; }
+.movie-card.featured-card .card-title { font-size:1.4rem; font-weight:800; white-space:normal; margin-bottom:10px; }
+.movie-card.featured-card .card-desc { font-size:.85rem; color:var(--txt2); line-height:1.6; margin-bottom:16px; }
+.movie-card.featured-card .featured-actions { display:flex; gap:10px; }
+.featured-book-btn {
+  padding:10px 22px; background:linear-gradient(135deg,#e50914,#c40812);
+  border:none; border-radius:10px; color:#fff; font-size:.88rem;
+  font-weight:700; font-family:'Inter',sans-serif; cursor:pointer;
+  display:flex; align-items:center; gap:7px; transition:.2s;
+}
+.featured-book-btn:hover { box-shadow:0 6px 20px rgba(229,9,20,.5); transform:translateY(-1px); }
+.featured-info-btn {
+  padding:10px 22px; background:transparent;
+  border:1px solid rgba(255,255,255,.15); border-radius:10px; color:var(--txt1);
+  font-size:.88rem; font-weight:600; font-family:'Inter',sans-serif; cursor:pointer;
+  transition:.2s;
+}
+.featured-info-btn:hover { background:rgba(255,255,255,.08); }
+
+/* ── EMPTY ── */
+.empty-movies {
+  text-align:center; padding:80px 20px;
+  border:1px dashed var(--border); border-radius:20px;
+}
+.empty-movies .big-icon { font-size:4rem; margin-bottom:16px; opacity:.5; }
+
+/* ── SEARCH RESULTS HEADER ── */
+.search-header {
+  background:rgba(229,9,20,.08); border:1px solid rgba(229,9,20,.2);
+  border-radius:12px; padding:14px 20px; margin-bottom:24px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+@media(max-width:900px){
+  .hero-content { padding:0 24px 56px; }
+  .stats-bar  { padding:12px 20px; gap:0; }
+  .stat-item  { padding:0 12px; }
+  .filter-strip, .content-area { padding-left:20px; padding-right:20px; }
+  .movie-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+  .movie-card.featured-card { grid-column:1/-1; grid-template-columns:1fr; }
+  .movie-card.featured-card .card-poster { min-height:220px; }
+  .hero-dots, .hero-arrows { left:20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ════ HERO SLIDER ════ -->
+<section class="hero-section" id="heroSection">
+  <div class="hero-slides" id="heroSlides">
+    {% for movie in featured_movies %}
+    <div class="hero-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+      <!-- Background poster blurred -->
+      <div class="slide-bg" style="background-image:url('{% static movie.poster_image %}');"></div>
+      <!-- Content for THIS slide -->
+      <div class="hero-content">
+        <div class="hero-eyebrow"><i class="fas fa-star" style="color:var(--gold)"></i>&nbsp;Featured This Week</div>
+        <h1 class="hero-title">{{ movie.title }}</h1>
+        <div class="hero-tags">
+          <span class="hero-tag">{{ movie.get_duration_display_str }}</span>
+          <span class="hero-tag">{{ movie.rating }}</span>
+          <span class="hero-tag">{{ movie.genre }}</span>
+          {% for lang in movie.get_languages_list %}<span class="hero-tag">{{ lang }}</span>{% endfor %}
+        </div>
+        <p class="hero-desc">{{ movie.description|truncatewords:25 }}</p>
+        <div class="hero-actions">
+          <a href="{% url 'movie_detail' movie.id %}" class="btn btn-red"><i class="fas fa-ticket-alt"></i>Book Now</a>
+          <a href="{% url 'movie_detail' movie.id %}" class="btn btn-ghost"><i class="fas fa-info-circle"></i>More Info</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="hero-slide active">
+      <div class="slide-bg" style="background:linear-gradient(135deg,#1a0010,#08080f);"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow"><i class="fas fa-film"></i>&nbsp;Now Showing</div>
+        <h1 class="hero-title">Book Your Next<br>Movie Experience</h1>
+        <p class="hero-desc">Premium seats, instant bookings, unbeatable prices — all in one place.</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="hero-dots" id="heroDots">
+    {% for movie in featured_movies %}
+    <button class="hero-dot {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}"></button>
+    {% endfor %}
+  </div>
+  <div class="hero-arrows">
+    <button class="hero-arrow" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+    <button class="hero-arrow" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+  </div>
+</section>
+
+
+<!-- ════ STATS BAR ════ -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-icon red"><i class="fas fa-film" style="color:#ff6b6b"></i></div>
+    <div><div class="stat-num">{{ movies|length }}+</div><div class="stat-lbl">Movies</div></div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon gold"><i class="fas fa-building" style="color:#fbbf24"></i></div>
+    <div><div class="stat-num">5</div><div class="stat-lbl">Theatres</div></div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon green"><i class="fas fa-chair" style="color:#4ade80"></i></div>
+    <div><div class="stat-num">3</div><div class="stat-lbl">Seat Types</div></div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon blue"><i class="fas fa-bolt" style="color:#60a5fa"></i></div>
+    <div><div class="stat-num">Instant</div><div class="stat-lbl">Confirmation</div></div>
+  </div>
+</div>
+
+<!-- ════ FILTER STRIP ════ -->
+<div class="filter-strip">
+  <span class="filter-label"><i class="fas fa-sliders-h"></i></span>
+  <a href="/" class="filter-chip {% if not active_genre %}active{% endif %}">🎬 All</a>
+  {% for g in genres %}
+  <a href="/?genre={{ g }}" class="filter-chip {% if active_genre == g %}active{% endif %}">{{ g }}</a>
+  {% endfor %}
+  <div class="filter-sep"></div>
+  <a href="/?lang=Hindi" class="filter-chip {% if active_lang == 'Hindi' %}active{% endif %}">Hindi</a>
+  <a href="/?lang=English" class="filter-chip {% if active_lang == 'English' %}active{% endif %}">English</a>
+  <a href="/?lang=Tamil" class="filter-chip {% if active_lang == 'Tamil' %}active{% endif %}">Tamil</a>
+  <a href="/?lang=Malayalam" class="filter-chip {% if active_lang == 'Malayalam' %}active{% endif %}">Malayalam</a>
+</div>
+
+<!-- ════ MAIN CONTENT ════ -->
+<div class="content-area">
+
+  {% if query %}
+  <div class="search-header">
+    <span style="font-size:.9rem;color:var(--txt2);">
+      Showing <strong style="color:var(--txt1)">{{ movies|length }} result{{ movies|length|pluralize }}</strong> for
+      "<strong style="color:var(--red)">{{ query }}</strong>"
+    </span>
+    <a href="/" style="font-size:.82rem;color:var(--txt2);">✕ Clear search</a>
+  </div>
+  {% endif %}
+
+  {% if movies %}
+    <!-- Featured large card -->
+    {% if featured and not query and not active_genre %}
+    <div class="movie-row" style="margin-bottom:36px;">
+      <div class="section-label" style="font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+        <div class="row-badge red">⭐</div>Featured Pick
+        <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+      </div>
+      <div class="movie-grid">
+        <div class="movie-card featured-card" onclick="location.href='{% url 'movie_detail' featured.id %}'">
+          <div class="card-poster">
+            <img src="{% static featured.poster_image %}" alt="{{ featured.title }}"
+                 onerror="this.src='https://placehold.co/400x600/141422/e50914?text={{ featured.title|urlencode }}&font=outfit'">
+            <span class="card-badge rating">{{ featured.rating }}</span>
+          </div>
+          <div class="card-info">
+            <div style="margin-bottom:auto;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                <span class="pill pill-red">⭐ Featured</span>
+                <span class="pill pill-grey">{{ featured.genre }}</span>
+                <span class="pill pill-grey">{{ featured.get_duration_display_str }}</span>
+              </div>
+              <div class="card-title" style="font-size:1.5rem;font-weight:900;white-space:normal;margin-bottom:10px;font-family:'Outfit',sans-serif;">{{ featured.title }}</div>
+              <p class="card-desc" style="font-size:.875rem;color:var(--txt2);line-height:1.7;margin-bottom:20px;">{{ featured.description|truncatewords:30 }}</p>
+            </div>
+            <div class="featured-actions">
+              <button class="featured-book-btn" onclick="event.stopPropagation();location.href='{% url 'movie_detail' featured.id %}'">
+                <i class="fas fa-ticket-alt"></i>Book Tickets
+              </button>
+              <button class="featured-info-btn" onclick="event.stopPropagation();location.href='{% url 'movie_detail' featured.id %}'">
+                <i class="fas fa-info-circle"></i>Details
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- All / Filtered movies -->
+    <div class="movie-row">
+      <div class="movie-row-header">
+        <div class="movie-row-title">
+          <div class="row-badge red">🎬</div>
+          {% if active_genre %}{{ active_genre }} Movies{% elif query %}Search Results{% else %}Now Showing{% endif %}
+        </div>
+        <a href="/" class="see-all">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="movie-grid">
+        {% for movie in movies %}
+        <div class="movie-card" onclick="location.href='{% url 'movie_detail' movie.id %}'">
+          <div class="card-poster">
+            <img src="{% static movie.poster_image %}" alt="{{ movie.title }}"
+                 loading="lazy"
+                 onerror="this.src='https://placehold.co/300x440/141422/e50914?text={{ movie.title|urlencode }}&font=outfit'">
+            <span class="card-badge rating">{{ movie.rating }}</span>
+            {% if movie.is_featured %}<span class="card-badge featured">🔥 Hot</span>{% endif %}
+            <div class="card-hover-overlay">
+              <div class="overlay-actions">
+                <button class="overlay-btn-book" onclick="event.stopPropagation();location.href='{% url 'movie_detail' movie.id %}'">
+                  <i class="fas fa-ticket-alt"></i> Book Tickets
+                </button>
+                <div class="overlay-meta">
+                  <span class="overlay-tag">{{ movie.get_duration_display_str }}</span>
+                  <span class="overlay-tag">{{ movie.genre }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">{{ movie.title }}</div>
+            <div class="card-sub">
+              <span>{{ movie.genre }}</span>
+              <div class="card-dot"></div>
+              <span>{{ movie.get_duration_display_str }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% else %}
+  <div class="empty-movies">
+    <div class="big-icon">🎬</div>
+    <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:8px;">No movies found</h2>
+    <p style="color:var(--txt2);margin-bottom:24px;">Try a different search or browse all movies.</p>
+    <a href="/" class="btn btn-red">Browse All Movies</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+// ════ HERO SLIDER ════
+const slides = document.querySelectorAll('.hero-slide');
+const dots   = document.querySelectorAll('.hero-dot');
+let current  = 0;
+let autoTimer;
+
+function goTo(n){
+  slides[current].classList.remove('active');
+  dots[current]?.classList.remove('active');
+  current = (n + slides.length) % slides.length;
+  slides[current].classList.add('active');
+  dots[current]?.classList.add('active');
+}
+function startAuto(){ autoTimer = setInterval(()=>goTo(current+1), 5000); }
+function stopAuto(){ clearInterval(autoTimer); }
+
+dots.forEach(d => d.addEventListener('click', ()=>{ stopAuto(); goTo(+d.dataset.slide); startAuto(); }));
+document.getElementById('nextBtn')?.addEventListener('click', ()=>{ stopAuto(); goTo(current+1); startAuto(); });
+document.getElementById('prevBtn')?.addEventListener('click', ()=>{ stopAuto(); goTo(current-1); startAuto(); });
+startAuto();
+
+// ════ CARD TILT EFFECT ════
+document.querySelectorAll('.movie-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width  - .5;
+    const y = (e.clientY - rect.top)  / rect.height - .5;
+    card.style.transform = `translateY(-10px) scale(1.02) rotateX(${-y*6}deg) rotateY(${x*6}deg)`;
+    card.style.perspective = '800px';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+</script>
+{% endblock %}

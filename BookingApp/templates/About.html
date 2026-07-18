@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {%load static%}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Grab Your Popcorn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .websitename {
+            background-color: crimson;
+            padding: 20px 20px;
+            text-align: center;
+            color: #fff;
+            border-bottom: 5px solid #a00;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .websitename h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .movie-posters { 
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .movie-poster { 
+            width: 220px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 15px;
+        }
+
+        .movie-poster:hover { 
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .movie-poster img { 
+            width: 100%;
+            height: 330px;
+            object-fit: cover;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .movie-poster h4 { 
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .movie-poster p { 
+            font-size: 0.95rem;
+            color: #666;
+            margin: 0 10px;
+            line-height: 1.4;
+        }
+
+        .crimson-btn {
+            background-color: crimson;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .crimson-btn:hover {
+            background-color: #c00;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .icon-container {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .icon-container img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        footer {
+            background-color: crimson;
+            color: #fff;
+            padding: 40px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 40px;
+            border-top: 5px solid #a00;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        footer img {
+            margin-left: 25px;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        footer img:hover {
+            transform: scale(1.15);
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin: 30px auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center; 
+        }
+        .main-content h2 {
+            color: crimson;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .main-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .main-content ul {
+            list-style-type: none;
+            padding-left: 0;
+            text-align: left; 
+        }
+        .main-content ul li {
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+        .main-content ul li::before {
+            content: "🍿 ";
+            margin-right: 8px;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    </style>
+</head>
+<body>
+    <div class="websitename">
+        <h1>Grab Your Popcorn</h1>
+    </div>
+    <div class="container mt-3">
+        <div class="row align-items-center justify-content-center g-3">
+            <div class="col-md-auto icon-container">
+                <img src="{% static 'images/Weblogo.png' %}"  alt="Popcorn Icon" style="width: 95px; height: 95px;">
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <input type="text" class="form-control" placeholder="Search for movies...">
+            </div>
+            <div class="col-md-auto">
+                <button class="btn crimson-btn">Search</button>
+            </div>
+            <div class="col-md-auto">
+                <a href="/demo" class="btn crimson-btn">Home</a>
+            </div>
+            <div class="col-md-auto" id="auth-buttons">
+            </div>
+            <div class="col-md-auto">
+                <a href="/about" class="btn crimson-btn">About</a>
+            </div>
+            <div class="col-md-auto">
+                <a href="/genre" class="btn crimson-btn">Choose Genre</a>
+            </div>
+        </div>
+    </div>
+    <div class="main-content">
+        <h2>About Grab Your Popcorn</h2>
+        <p>Welcome to Grab Your Popcorn, your ultimate destination for discovering and booking movie tickets with ease! We are passionate about bringing the magic of cinema closer to you, offering a seamless and enjoyable experience from browsing to booking.</p>
+
+        <p>Our platform is designed with movie lovers in mind, providing:</p>
+        <ul>
+            <li>A vast selection of the latest blockbusters and timeless classics.</li>
+            <li>Easy-to-navigate interface for quick movie searches.</li>
+            <li>Detailed movie information, including synopses, cast, and languages.</li>
+            <li>Secure and convenient ticket booking process.</li>
+            <li>Real-time updates on showtimes and availability.</li>
+        </ul>
+
+        <p>At Grab Your Popcorn, we believe that watching a movie should be an effortless and exciting adventure. We are constantly working to enhance your experience and bring you the best of the cinematic world. Thank you for choosing us for your movie nights!</p>
+        <div class="text-center mt-4">
+            <a href="/demo" class="btn crimson-btn">Back to Home</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>Follow us on:</p>
+        <img src="{% static 'images/icons8-facebook-logo-48.png' %}" alt="Facebook" style="width: 40px; height: 40px;">
+        <img src="{% static 'images/icons8-instagram-logo-94.png' %}" alt="Instagram" style="width: 40px; height: 40px;">
+        <img src="{% static 'images/icons8-x-48.png' %}" alt="X" style="width: 40px; height: 40px;">
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const authButtonsContainer = document.getElementById('auth-buttons');
+
+            function updateAuthButtons() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                authButtonsContainer.innerHTML = ''; 
+
+                if (isLoggedIn) {
+                    const profileButton = document.createElement('a');
+                    profileButton.href = '#';
+                    profileButton.className = 'btn crimson-btn me-2';
+                    profileButton.textContent = 'Profile';
+                    authButtonsContainer.appendChild(profileButton);
+
+                    const logoutButton = document.createElement('button');
+                    logoutButton.className = 'btn crimson-btn';
+                    logoutButton.textContent = 'Logout';
+                    logoutButton.onclick = function() {
+                        localStorage.setItem('isLoggedIn', 'false');
+                        updateAuthButtons();
+                        alert('You have been logged out.');
+                    };
+                    authButtonsContainer.appendChild(logoutButton);
+                } else {
+                    const loginButton = document.createElement('a');
+                    loginButton.href = '/login';
+                    loginButton.className = 'btn crimson-btn me-2';
+                    loginButton.textContent = 'Login';
+                    authButtonsContainer.appendChild(loginButton);
+
+                    const signupButton = document.createElement('a');
+                    signupButton.href = '/signup';
+                    signupButton.className = 'btn crimson-btn';
+                    signupButton.textContent = 'Sign Up';
+                    authButtonsContainer.appendChild(signupButton);
+                }
+            }
+            updateAuthButtons();
+            window.addEventListener('storageChange', updateAuthButtons);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}GrabYourPopcorn – Book Movie Tickets Online{% endblock %}</title>
+<meta name="description" content="{% block meta_desc %}Book movie tickets online at the best prices. GrabYourPopcorn – India's premium ticket booking platform.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════════ */
+:root {
+  --bg:       #080810;
+  --bg2:      #0e0e1a;
+  --bg3:      #141422;
+  --surface:  rgba(255,255,255,.03);
+  --surface2: rgba(255,255,255,.07);
+  --surface3: rgba(255,255,255,.12);
+  --border:   rgba(255,255,255,.07);
+  --border2:  rgba(255,255,255,.13);
+  --red:      #e50914;
+  --red-d:    #b5060f;
+  --red-glow: rgba(229,9,20,.35);
+  --gold:     #f5a623;
+  --gold-glow:rgba(245,166,35,.3);
+  --green:    #22c55e;
+  --blue:     #3b82f6;
+  --txt1:     #f2f2f8;
+  --txt2:     #8888aa;
+  --txt3:     #4a4a6a;
+  --radius:   14px;
+  --radius-sm:8px;
+  --shadow:   0 8px 40px rgba(0,0,0,.6);
+  --shadow-glow: 0 0 40px rgba(229,9,20,.15);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--txt1);
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  overflow-x:hidden;
+}
+a { color:inherit; text-decoration:none; }
+img { display:block; }
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--red); border-radius:3px; }
+
+/* ── Animated gradient orbs (background ambience) ── */
+body::before, body::after {
+  content:'';
+  position:fixed; pointer-events:none; z-index:0;
+  border-radius:50%; filter:blur(80px); opacity:.18;
+}
+body::before {
+  width:600px; height:600px;
+  background:radial-gradient(circle, var(--red) 0%, transparent 70%);
+  top:-200px; right:-200px;
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+body::after {
+  width:500px; height:500px;
+  background:radial-gradient(circle, #3b0764 0%, transparent 70%);
+  bottom:-150px; left:-150px;
+  animation: orbFloat 15s ease-in-out infinite alternate-reverse;
+}
+@keyframes orbFloat {
+  from { transform:translate(0,0) scale(1); }
+  to   { transform:translate(40px,40px) scale(1.1); }
+}
+
+/* ═══════════════════════════════════════════════
+   NAVBAR
+   ═══════════════════════════════════════════════ */
+.navbar {
+  position:sticky; top:0; z-index:1000;
+  height:76px;
+  background:rgba(8,8,16,.75);
+  backdrop-filter:blur(28px) saturate(200%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex; align-items:center;
+  padding:0 40px; gap:24px;
+  box-shadow:0 10px 40px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.05) inset;
+  transition:all .3s ease;
+}
+
+/* Premium bottom glow line under navbar */
+.navbar::after {
+  content:''; position:absolute; bottom:0; left:0; width:100%; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(229,9,20,.6) 15%, rgba(245,166,35,.4) 50%, rgba(229,9,20,.6) 85%, transparent);
+}
+
+/* Logo */
+.nav-logo {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Outfit',sans-serif; font-weight:900; font-size:1.4rem;
+  letter-spacing:-.5px; white-space:nowrap; flex-shrink:0;
+}
+.nav-logo-icon {
+  width:42px; height:42px;
+  background:linear-gradient(135deg,#e50914,#ff4d2e);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px;
+  box-shadow:0 0 20px rgba(229,9,20,.4);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.nav-logo:hover .nav-logo-icon {
+  transform:rotate(-8deg) scale(1.1);
+  box-shadow:0 0 25px rgba(229,9,20,.6);
+}
+.nav-logo-text {
+  background:linear-gradient(135deg,#ffffff,#b3b3cc);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.nav-logo-text em {
+  font-style:normal;
+  background:linear-gradient(135deg,var(--red),#ff6b35);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  font-weight:900;
+}
+
+/* Search */
+.nav-search {
+  flex:1; max-width:440px; position:relative;
+  transition:all .3s ease;
+}
+.nav-search input {
+  width:100%; padding:12px 48px 12px 20px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:40px;
+  color:var(--txt1); font-size:.875rem; font-family:'Inter',sans-serif;
+  outline:none; transition:all .3s cubic-bezier(.25,.8,.25,1);
+}
+.nav-search input:focus {
+  border-color:rgba(229,9,20,.6);
+  background:rgba(8,8,16,.9);
+  box-shadow:0 0 20px rgba(229,9,20,.2), 0 0 0 1px rgba(229,9,20,.4);
+  transform:scale(1.01);
+}
+.nav-search input::placeholder { color:var(--txt2); opacity:.5; }
+.nav-search .search-icon {
+  position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  color:var(--txt2); opacity:.6; font-size:.95rem; pointer-events:none;
+  transition:color .3s ease;
+}
+.nav-search input:focus + .search-icon {
+  color:var(--red); opacity:1;
+}
+
+/* Nav links */
+.nav-links { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.nav-link {
+  padding:10px 16px; border-radius:30px;
+  color:var(--txt2); font-size:.875rem; font-weight:600;
+  transition:all .25s ease; white-space:nowrap; border:none; background:none; cursor:pointer;
+  display:flex; align-items:center; gap:8px; position:relative;
+}
+.nav-link::after {
+  content:''; position:absolute; bottom:4px; left:50%; width:0; height:2px;
+  background:var(--red); transition:all .3s ease; transform:translateX(-50%);
+  border-radius:2px;
+}
+.nav-link:hover { color:var(--txt1); }
+.nav-link:hover::after { width:16px; }
+.nav-link.active { color:var(--txt1); }
+.nav-link.active::after { width:16px; background:var(--red); }
+
+/* Pill buttons */
+.nav-btn {
+  padding:10px 22px; border-radius:40px; font-size:.85rem; font-weight:700;
+  cursor:pointer; border:none; transition:all .3s cubic-bezier(.25,.8,.25,1);
+  font-family:'Inter',sans-serif; display:flex; align-items:center; gap:8px;
+  letter-spacing:.3px;
+}
+.nav-btn-outline {
+  background:transparent;
+  border:1px solid rgba(255,255,255,.15);
+  color:var(--txt1);
+}
+.nav-btn-outline:hover {
+  background:rgba(255,255,255,.05);
+  border-color:rgba(255,255,255,.3);
+  transform:translateY(-1px);
+}
+.nav-btn-red {
+  background:linear-gradient(135deg,#e50914,#b5060f);
+  color:#fff;
+  box-shadow:0 4px 20px rgba(229,9,20,.35);
+}
+.nav-btn-red:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 25px rgba(229,9,20,.55);
+  background:linear-gradient(135deg,#ff1a26,#d40813);
+}
+
+/* User menu */
+.user-menu { position:relative; }
+.user-trigger {
+  display:flex; align-items:center; gap:12px;
+  padding:6px 14px 6px 6px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08);
+  border-radius:40px; cursor:pointer; transition:all .25s ease;
+}
+.user-trigger:hover {
+  border-color:rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);
+}
+.user-avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#ff6b35);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.85rem; color:#fff;
+  box-shadow:0 3px 12px rgba(229,9,20,.45);
+  transition:transform .3s;
+}
+.user-trigger:hover .user-avatar { transform:scale(1.05); }
+.user-trigger span { font-size:.875rem; font-weight:700; color:var(--txt1); }
+.user-chevron { color:var(--txt2); font-size:.65rem; transition:.25s ease; }
+.user-menu.open .user-chevron { transform:rotate(180deg); color:var(--txt1); }
+
+.user-dropdown {
+  position:absolute; right:0; top:calc(100% + 12px);
+  background:rgba(14,14,26,.93); backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.09); border-radius:18px;
+  min-width:220px; box-shadow:0 24px 70px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03) inset;
+  display:none; overflow:hidden; z-index:500;
+  transform-origin:top right;
+  animation:dropScaleIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+.user-dropdown.open { display:block; }
+@keyframes dropScaleIn {
+  from{opacity:0;transform:translateY(-10px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.dropdown-item {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 20px; color:var(--txt2); font-size:.875rem;
+  transition:all .2s ease; cursor:pointer; border:none; background:none;
+  width:100%; text-align:left; font-weight:500;
+}
+.dropdown-item:hover { background:rgba(255,255,255,.05); color:var(--txt1); }
+.dropdown-item i { width:18px; text-align:center; color:var(--txt2); opacity:.7; transition:color .2s; }
+.dropdown-item:hover i { color:var(--red); opacity:1; }
+.dropdown-divider { height:1px; background:rgba(255,255,255,.06); margin:6px 0; }
+.dropdown-item.danger:hover { color:#f87171; background:rgba(239,68,68,.08); }
+.dropdown-item.danger:hover i { color:#f87171; }
+
+/* ═══════════════════════════════════════════════
+   TOAST SYSTEM
+   ═══════════════════════════════════════════════ */
+.toast-stack {
+  position:fixed; top:92px; right:24px; z-index:9999;
+  display:flex; flex-direction:column; gap:12px; pointer-events:none;
+}
+.toast {
+  background:rgba(14,14,26,.95); backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.08); border-radius:16px;
+  padding:16px 20px; display:flex; align-items:center; gap:14px;
+  min-width:320px; max-width:400px; pointer-events:all;
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+  animation:toastIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)} }
+.toast.success { border-left:4px solid var(--green); }
+.toast.error   { border-left:4px solid var(--red); }
+.toast.info    { border-left:4px solid var(--blue); }
+.toast.warning { border-left:4px solid var(--gold); }
+.toast-icon { font-size:1.2rem; flex-shrink:0; }
+.toast.success .toast-icon { color:var(--green); }
+.toast.error   .toast-icon { color:var(--red); }
+.toast.info    .toast-icon { color:var(--blue); }
+.toast.warning .toast-icon { color:var(--gold); }
+.toast-body { flex:1; font-size:.875rem; line-height:1.45; font-weight:500; }
+.toast-close {
+  background:none; border:none; color:var(--txt2);
+  cursor:pointer; font-size:1.2rem; flex-shrink:0; transition:.15s;
+}
+.toast-close:hover { color:var(--txt1); }
+.toast-progress {
+  position:absolute; bottom:0; left:0; height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  border-radius:0 0 16px 16px;
+  animation:progress 5s linear forwards;
+}
+@keyframes progress { from{width:100%}to{width:0} }
+
+/* ═══════════════════════════════════════════════
+   BUTTONS (global)
+   ═══════════════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:12px 28px; border-radius:40px;
+  font-size:.92rem; font-weight:700; font-family:'Inter',sans-serif;
+  cursor:pointer; border:none; transition:.25s; text-decoration:none;
+  transition:all .3s cubic-bezier(.25,.8,.25,1);
+}
+.btn-red {
+  background:linear-gradient(135deg,#e50914,#b5060f);
+  color:#fff; box-shadow:0 6px 20px rgba(229,9,20,.35);
+}
+.btn-red:hover {
+  transform:translateY(-2px); box-shadow:0 10px 25px rgba(229,9,20,.5);
+  background:linear-gradient(135deg,#ff1a26,#d40813); color:#fff;
+}
+.btn-ghost {
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  color:var(--txt1);
+}
+.btn-ghost:hover {
+  background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2);
+  transform:translateY(-2px); color:var(--txt1);
+}
+
+/* ═══════════════════════════════════════════════
+   CARDS & UTILITIES
+   ═══════════════════════════════════════════════ */
+.glass {
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+}
+.section-label {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Outfit',sans-serif; font-size:1.35rem; font-weight:800;
+  margin-bottom:24px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.section-label .icon-badge {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--red),var(--red-d));
+  display:flex; align-items:center; justify-content:center;
+  font-size:.9rem; box-shadow:0 4px 12px var(--red-glow);
+}
+.pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 12px; border-radius:20px; font-size:.75rem; font-weight:700;
+  letter-spacing:.04em;
+}
+.pill-red   { background:rgba(229,9,20,.15); color:#ff6b6b; border:1px solid rgba(229,9,20,.25); }
+.pill-green { background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.25); }
+.pill-gold  { background:rgba(245,166,35,.15); color:#fbbf24; border:1px solid rgba(245,166,35,.25); }
+.pill-blue  { background:rgba(59,130,246,.15); color:#60a5fa; border:1px solid rgba(59,130,246,.25); }
+.pill-grey  { background:rgba(255,255,255,.06); color:var(--txt2); border:1px solid var(--border); }
+
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════ */
+footer {
+  background:#090911; border-top:1px solid rgba(255,255,255,.05);
+  padding:72px 80px 40px; margin-top:auto; position:relative;
+}
+footer::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(229,9,20,.4) 15%,rgba(245,166,35,.3) 50%,rgba(229,9,20,.4) 85%,transparent);
+}
+.footer-grid {
+  display:grid; grid-template-columns:3fr 1.2fr 1.2fr 1.2fr;
+  gap:64px; max-width:1280px; margin:0 auto 48px;
+}
+.footer-brand-name {
+  font-family:'Outfit',sans-serif; font-size:1.5rem; font-weight:900;
+  margin-bottom:14px; letter-spacing:-.5px;
+}
+.footer-brand-name span { color:var(--red); }
+.footer-brand p { color:var(--txt2); font-size:.875rem; line-height:1.75; max-width:320px; margin-bottom:20px; }
+
+/* Premium Newsletter Box */
+.footer-news { margin-top:24px; max-width:340px; }
+.footer-news h5 { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--txt2); margin-bottom:10px; font-weight:700; }
+.news-form { display:flex; gap:8px; }
+.news-form input {
+  flex:1; padding:10px 16px; border-radius:30px; background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08); color:#fff; font-size:.82rem; outline:none; transition:.2s;
+}
+.news-form input:focus { border-color:var(--red); background:rgba(8,8,16,.6); }
+.news-form button {
+  padding:10px 18px; border-radius:30px; background:var(--red); border:none; color:#fff;
+  font-size:.82rem; font-weight:700; cursor:pointer; transition:.2s;
+}
+.news-form button:hover { background:#ff1a26; transform:translateY(-1px); }
+
+.footer-socials { display:flex; gap:12px; margin-top:24px; }
+.social-btn {
+  width:42px; height:42px; border-radius:12px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--txt2); font-size:.95rem; transition:all .3s cubic-bezier(.25,.8,.25,1);
+}
+.social-btn:hover {
+  background:linear-gradient(135deg,var(--red),#ff5a36); border-color:rgba(255,255,255,0);
+  color:#fff; transform:translateY(-3px) scale(1.05);
+  box-shadow:0 6px 20px rgba(229,9,20,.35);
+}
+.footer-col h4 {
+  font-size:.82rem; font-weight:800; margin-bottom:20px; color:var(--txt1);
+  text-transform:uppercase; letter-spacing:.08em;
+}
+.footer-col a {
+  display:block; color:var(--txt2); font-size:.875rem; margin-bottom:12px;
+  transition:all .25s ease; position:relative; padding-left:0;
+}
+.footer-col a:hover { color:var(--red); padding-left:6px; }
+.footer-bottom {
+  max-width:1280px; margin:0 auto;
+  padding-top:24px; border-top:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  color:var(--txt3); font-size:.8rem;
+}
+.footer-bottom-badges { display:flex; gap:8px; }
+.footer-badge {
+  display:flex; align-items:center; gap:5px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; padding:4px 10px; font-size:.72rem; color:var(--txt2);
+}
+
+main { flex:1; position:relative; z-index:1; }
+
+@media(max-width:900px){
+  .navbar { padding:0 16px; }
+  .nav-search { display:none; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .footer-brand { grid-column:1/-1; }
+  footer { padding:40px 20px 24px; }
+}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="nav-logo">
+    <div class="nav-logo-icon">🍿</div>
+    <span class="nav-logo-text">Grab<em>Your</em>Popcorn</span>
+  </a>
+
+  <div class="nav-search">
+    <form method="GET" action="{% url 'home' %}">
+      <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search movies, genres, languages…" id="nav-search-input" autocomplete="off">
+    </form>
+    <i class="fas fa-search search-icon"></i>
+  </div>
+
+  <div class="nav-links">
+    <a href="{% url 'home' %}" class="nav-link"><i class="fas fa-film"></i>Movies</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'my_bookings' %}" class="nav-link"><i class="fas fa-ticket-alt"></i>My Bookings</a>
+      <div class="user-menu" id="userMenuWrap">
+        <div class="user-trigger" id="userTrigger">
+          <div class="user-avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+          <span>{{ user.first_name|default:user.username }}</span>
+          <i class="fas fa-chevron-down user-chevron"></i>
+        </div>
+        <div class="user-dropdown" id="userDropdown">
+          <a href="{% url 'profile' %}" class="dropdown-item"><i class="fas fa-user-circle"></i>My Profile</a>
+          <a href="{% url 'my_bookings' %}" class="dropdown-item"><i class="fas fa-ticket-alt"></i>My Bookings</a>
+          {% if user.is_staff %}<a href="/admin/" class="dropdown-item"><i class="fas fa-shield-alt"></i>Admin Panel</a>{% endif %}
+          <div class="dropdown-divider"></div>
+          <form method="POST" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}
+            <button type="submit" class="dropdown-item danger"><i class="fas fa-sign-out-alt"></i>Sign Out</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <a href="{% url 'login' %}" class="nav-btn nav-btn-outline">Sign In</a>
+      <a href="{% url 'signup' %}" class="nav-btn nav-btn-red"><i class="fas fa-ticket-alt"></i>Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── TOAST MESSAGES ── -->
+<div class="toast-stack" id="toastStack">
+  {% for message in messages %}
+  <div class="toast {% if 'error' in message.tags %}error{% elif 'success' in message.tags %}success{% elif 'warning' in message.tags %}warning{% else %}info{% endif %}" style="position:relative;overflow:hidden;">
+    <span class="toast-icon">
+      {% if 'error' in message.tags %}<i class="fas fa-circle-xmark"></i>
+      {% elif 'success' in message.tags %}<i class="fas fa-circle-check"></i>
+      {% elif 'warning' in message.tags %}<i class="fas fa-triangle-exclamation"></i>
+      {% else %}<i class="fas fa-circle-info"></i>{% endif %}
+    </span>
+    <span class="toast-body">{{ message }}</span>
+    <button class="toast-close" onclick="this.closest('.toast').remove()">×</button>
+    <div class="toast-progress"></div>
+  </div>
+  {% endfor %}
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand-name">Grab<span>Your</span>Popcorn 🍿</div>
+      <p>India's most premium movie ticket booking platform. Book seats, skip queues, enjoy the show in style.</p>
+      <div class="footer-news">
+        <h5>Subscribe to our News</h5>
+        <form class="news-form" onsubmit="event.preventDefault(); alert('Subscribed! We will keep you updated with the latest releases.'); this.reset();">
+          <input type="email" placeholder="Enter your email" required autocomplete="email">
+          <button type="submit">Join</button>
+        </form>
+      </div>
+      <div class="footer-socials">
+        <a href="https://instagram.com" target="_blank" class="social-btn"><i class="fab fa-instagram"></i></a>
+        <a href="https://twitter.com" target="_blank" class="social-btn"><i class="fab fa-twitter"></i></a>
+        <a href="https://facebook.com" target="_blank" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://youtube.com" target="_blank" class="social-btn"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Browse</h4>
+      <a href="/?genre=Action">Action</a>
+      <a href="/?genre=Drama">Drama</a>
+      <a href="/?genre=Comedy">Comedy</a>
+      <a href="/?genre=Thriller">Thriller</a>
+      <a href="/?genre=Horror">Horror</a>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <a href="{% url 'faqs' %}">FAQs</a>
+      <a href="{% url 'cancellation_policy' %}">Cancellation Policy</a>
+      <a href="{% url 'contact' %}">Contact Us</a>
+      <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+      <a href="{% url 'terms' %}">Terms of Service</a>
+    </div>
+    <div class="footer-col">
+      <h4>Cities</h4>
+      <a href="#">Chennai</a>
+      <a href="#">Bangalore</a>
+      <a href="#">Mumbai</a>
+      <a href="#">Hyderabad</a>
+      <a href="#">Delhi NCR</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 GrabYourPopcorn. All rights reserved.</span>
+    <div class="footer-bottom-badges">
+      <div class="footer-badge"><i class="fas fa-shield-alt" style="color:var(--green)"></i>Secure Payments</div>
+      <div class="footer-badge"><i class="fas fa-bolt" style="color:var(--gold)"></i>Instant Confirmation</div>
+      <span style="color:var(--txt3)">Made with ❤️ in India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── User dropdown
+const wrap = document.getElementById('userMenuWrap');
+const trigger = document.getElementById('userTrigger');
+const dropdown = document.getElementById('userDropdown');
+if(trigger){
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    dropdown.classList.toggle('open');
+    wrap.classList.toggle('open');
+  });
+  document.addEventListener('click', e => {
+    if(!wrap.contains(e.target)){ dropdown.classList.remove('open'); wrap.classList.remove('open'); }
+  });
+}
+// ── Auto-dismiss toasts
+document.querySelectorAll('.toast').forEach(t => {
+  setTimeout(() => { t.style.animation='toastOut .4s ease forwards'; setTimeout(()=>t.remove(),400); }, 5000);
+});
+// ── Search: submit on Enter
+document.getElementById('nav-search-input')?.addEventListener('keydown', e => {
+  if(e.key==='Enter') e.target.closest('form').submit();
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

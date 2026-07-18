@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}FAQs – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.info-page{max-width:820px;margin:44px auto;padding:0 20px 80px;}
+.info-hero{text-align:center;margin-bottom:48px;}
+.info-hero .badge{display:inline-flex;align-items:center;gap:7px;padding:6px 18px;
+  border-radius:20px;background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);
+  color:#ff6b6b;font-size:.78rem;font-weight:700;margin-bottom:16px;}
+.info-hero h1{font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:900;margin-bottom:12px;letter-spacing:-.02em;}
+.info-hero p{color:var(--txt2);font-size:1rem;max-width:520px;margin:0 auto;}
+.faq-group{margin-bottom:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;transition:.2s;}
+.faq-group:hover{border-color:rgba(229,9,20,.2);}
+.faq-q{width:100%;background:none;border:none;color:var(--txt1);font-size:.975rem;font-weight:700;
+  font-family:'Inter',sans-serif;padding:20px 24px;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.faq-q i{color:var(--txt3);font-size:.8rem;transition:transform .3s;flex-shrink:0;}
+.faq-group.open .faq-q i{transform:rotate(180deg);color:var(--red);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease, padding .3s;padding:0 24px;}
+.faq-group.open .faq-a{max-height:300px;padding:0 24px 20px;}
+.faq-a p{color:var(--txt2);font-size:.9rem;line-height:1.75;margin:0;}
+.faq-a a{color:var(--red);font-weight:600;}
+.faq-section-title{font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:800;margin:36px 0 14px;
+  display:flex;align-items:center;gap:10px;color:var(--txt1);}
+.faq-section-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06);}
+.contact-cta{background:linear-gradient(135deg,rgba(229,9,20,.1),rgba(88,28,135,.06));
+  border:1px solid rgba(229,9,20,.2);border-radius:18px;padding:32px;text-align:center;margin-top:48px;}
+.contact-cta h3{font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:8px;}
+.contact-cta p{color:var(--txt2);font-size:.9rem;margin-bottom:18px;}
+.btn-cta{display:inline-flex;align-items:center;gap:7px;padding:11px 26px;
+  background:linear-gradient(135deg,#e50914,#c40812);border:none;border-radius:10px;
+  color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none;transition:.2s;}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(229,9,20,.4);color:#fff;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="info-page">
+  <div class="info-hero">
+    <div class="badge"><i class="fas fa-question-circle"></i>Help Centre</div>
+    <h1>Frequently Asked Questions</h1>
+    <p>Everything you need to know about booking movies on GrabYourPopcorn</p>
+  </div>
+
+  <div class="faq-section-title"><i class="fas fa-ticket-alt" style="color:var(--red)"></i>Booking</div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">How do I book tickets on GrabYourPopcorn?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>Simply select a movie from the home page, choose your preferred show date and time, pick your seats on our interactive layout, and proceed to pay securely using our booking portal.</p></div>
+  </div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">How many tickets can I book at once?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>You can book up to 10 tickets per transaction depending on show availability.</p></div>
+  </div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">Can I modify my seat selection after placing a booking?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>Once a booking is paid and confirmed, seats cannot be modified. However, you can cancel your booking up to 2 hours before showtime (subject to our Cancellation Policy) and make a new booking.</p></div>
+  </div>
+
+  <div class="faq-section-title"><i class="fas fa-credit-card" style="color:var(--gold)"></i>Payments</div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">What payment methods do you accept?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>We accept all major credit cards, debit cards, UPI, net banking, and popular mobile wallets through our secure payment gateway partner Razorpay.</p></div>
+  </div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">Is my payment secure?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>Yes, all transactions are processed using industry-standard 256-bit SSL encryption. GrabYourPopcorn does not store your card numbers or credentials on our servers.</p></div>
+  </div>
+
+  <div class="faq-section-title"><i class="fas fa-times-circle" style="color:#f87171"></i>Cancellations & Refunds</div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">Can I cancel my tickets and get a refund?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>Yes, bookings can be cancelled from the "My Bookings" section up to 2 hours prior to the scheduled showtime. Refunds will be issued according to our Cancellation Policy schedule.</p></div>
+  </div>
+
+  <div class="faq-group">
+    <button class="faq-q" onclick="toggle(this)">How long does it take to receive my refund?<i class="fas fa-chevron-down"></i></button>
+    <div class="faq-a"><p>Approved refunds are processed immediately and are usually credited back to the original payment source within 5 to 7 business days.</p></div>
+  </div>
+
+  <div class="contact-cta">
+    <h3>Still have questions?</h3>
+    <p>Our support team is available 24/7 to help you with any issues.</p>
+    <a href="{% url 'contact' %}" class="btn-cta"><i class="fas fa-envelope"></i>Contact Support</a>
+  </div>
+</div>
+<script>
+function toggle(btn){
+  const grp = btn.closest('.faq-group');
+  const isOpen = grp.classList.contains('open');
+  document.querySelectorAll('.faq-group.open').forEach(g=>g.classList.remove('open'));
+  if(!isOpen) grp.classList.add('open');
+}
+</script>
+{% endblock %}

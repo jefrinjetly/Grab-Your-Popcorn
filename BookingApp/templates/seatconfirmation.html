@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Booking - Superman (3D)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .screen {
+            background-color: #4a4a4a;
+            color: #fff;
+            padding: 15px;
+            margin: 20px auto;
+            width: 70%;
+            max-width: 700px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .seating {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .row-label {
+            display: none;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .seat {
+            width: 38px;
+            height: 38px;
+            background-color: #e9ecef;
+            margin: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #ced4da;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+        }
+
+        .seat:hover:not(.selected) {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .seat.selected {
+            background-color: #28a745;
+            color: white;
+            border-color: #218838;
+            transform: scale(1.05);
+        }
+
+        .info-panel {
+            margin-top: 30px;
+            padding: 15px 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: inline-block;
+        }
+
+        #total {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #0056b3;
+            margin-bottom: 15px;
+        }
+
+        .selected-seats-list {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+            min-height: 20px;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 17px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .legend {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .legend div {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .legend .seat {
+            width: 25px;
+            height: 25px;
+            margin-right: 8px;
+            cursor: default;
+            border: 1px solid #ccc;
+            opacity: 1;
+            transform: none;
+            font-size: 0.7em;
+        }
+
+        /* Custom styles for gaps */
+        .row.gap-after-row-E {
+            margin-bottom: 30px;
+        }
+
+        /* Applied to the 10th seat in any row */
+        .seat.gap-left-seat10 {
+            margin-left: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .screen, .seating, .legend {
+                width: 95%;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .seat {
+                width: 32px;
+                height: 32px;
+                margin: 3px;
+                font-size: 0.75em;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 15px;
+            }
+            .info-panel {
+                width: 90%;
+            }
+            .seat.gap-left-seat10 {
+                margin-left: 15px;
+            }
+            .row.gap-after-row-E {
+                margin-bottom: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .seat {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7em;
+            }
+            .legend {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .legend div {
+                justify-content: center;
+            }
+            .seat.gap-left-seat10 {
+                margin-left: 10px;
+            }
+            .row.gap-after-row-E {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Superman (3D) - Select Your Seats</h2>
+    <div class="screen">All eyes this way please!</div>
+
+    <div class="seating" id="main-seating-area">
+    </div>
+
+    <div class="info-panel">
+        <div id="total">Total: ₹0</div>
+        <div class="selected-seats-list">Selected Seats: None</div>
+    </div>
+    <button class="btn" onclick="proceedToPayment()">Proceed to Payment</button>
+
+    <div class="legend">
+        <div><span class="seat"></span> Available</div>
+        <div><span class="seat selected"></span> Selected</div>
+    </div>
+
+    <script>
+        const config = {
+            rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'],
+            defaultSeatsPerRow: 18,
+            basePrice: 150
+        };
+
+        const selectedSeats = new Map();
+        const totalElement = document.getElementById('total');
+        const selectedSeatsListElement = document.querySelector('.selected-seats-list');
+
+        function getSeatPrice(seatId) {
+            return config.basePrice;
+        }
+
+        function createSeats(rowLetter, seatsPerRow) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+
+            for (let i = 1; i <= seatsPerRow; i++) {
+                const seatId = `${rowLetter}${i}`;
+                const seat = document.createElement('div');
+                seat.className = 'seat';
+                seat.dataset.seatId = seatId;
+                seat.title = `Seat ${seatId}`;
+                seat.textContent = seatId;
+
+                seat.classList.add('available');
+                seat.addEventListener('click', handleSeatClick);
+                
+                // Add gap for the 10th seat in any row
+                if (i === 10) {
+                    seat.classList.add('gap-left-seat10');
+                }
+
+                rowDiv.appendChild(seat);
+            }
+            return rowDiv;
+        }
+
+        function handleSeatClick(event) {
+            const seat = event.target;
+            const seatId = seat.dataset.seatId;
+
+            if (seat.classList.contains('selected')) {
+                seat.classList.remove('selected');
+                selectedSeats.delete(seatId);
+            } else {
+                seat.classList.add('selected');
+                selectedSeats.set(seatId, getSeatPrice(seatId));
+            }
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            let currentTotal = 0;
+            const selectedSeatIds = [];
+            selectedSeats.forEach((price, seatId) => {
+                currentTotal += price;
+                selectedSeatIds.push(seatId);
+            });
+
+            totalElement.textContent = `Total: ₹${currentTotal}`;
+            selectedSeatsListElement.textContent = `Selected Seats: ${selectedSeatIds.length > 0 ? selectedSeatIds.join(', ') : 'None'}`;
+        }
+
+        function proceedToPayment() {
+            if (selectedSeats.size === 0) {
+                alert("Please select at least one seat before proceeding to payment.");
+                return;
+            }
+
+            const seatsParam = Array.from(selectedSeats.keys()).join(',');
+            const totalParam = Array.from(selectedSeats.values()).reduce((sum, price) => sum + price, 0);
+
+            const queryString = `seats=${encodeURIComponent(seatsParam)}&total=${totalParam}`;
+            window.location.href = `/payment?${queryString}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainSeatingContainer = document.getElementById('main-seating-area');
+
+            config.rows.forEach(rowLetter => {
+                const seatsInRow = config.defaultSeatsPerRow; 
+                const rowElement = createSeats(rowLetter, seatsInRow);
+                
+                if (rowLetter === 'E') {
+                    rowElement.classList.add('gap-after-row-E');
+                }
+
+                mainSeatingContainer.appendChild(rowElement);
+            });
+
+            updateBookingSummary();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Bookings – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.bookings-page{max-width:920px;margin:44px auto;padding:0 20px 60px;}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.page-hdr h1{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;margin:0;}
+/* Tabs */
+.tabs-bar{display:flex;gap:4px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:4px;margin-bottom:24px;}
+.tbtn{flex:1;padding:11px 12px;background:transparent;border:none;border-radius:10px;
+  color:var(--txt2);font-size:.85rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.tbtn:hover{color:var(--txt1);background:rgba(255,255,255,.05);}
+.tbtn.active{background:rgba(229,9,20,.15);color:#fff;box-shadow:0 2px 8px rgba(229,9,20,.2);}
+.tbadge{background:rgba(229,9,20,.3);color:#fff;border-radius:20px;
+  padding:1px 8px;font-size:.68rem;font-weight:800;}
+.tpanel{display:none;}.tpanel.active{display:block;}
+/* Booking card */
+.bcard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:18px;padding:22px 26px;margin-bottom:14px;
+  transition:.25s;position:relative;overflow:hidden;}
+.bcard:hover{border-color:rgba(229,9,20,.25);transform:translateY(-2px);box-shadow:0 16px 48px rgba(0,0,0,.35);}
+.bcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.bcard.upcoming::before{background:linear-gradient(180deg,#22c55e,#16a34a);}
+.bcard.past::before{background:linear-gradient(180deg,#6b7280,#4b5563);}
+.bcard.cancelled::before{background:linear-gradient(180deg,#ef4444,#dc2626);}
+.bcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;}
+.bmovie h3{font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:800;margin:0 0 6px;}
+.bmovie p{color:var(--txt2);font-size:.82rem;margin:3px 0;display:flex;align-items:center;gap:5px;}
+.bmovie p i{color:var(--txt3);font-size:.75rem;width:11px;}
+.bstatus{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.spill{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:800;letter-spacing:.04em;white-space:nowrap;}
+.spill.confirmed{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25);}
+.spill.past{background:rgba(107,114,128,.12);color:#9ca3af;border:1px solid rgba(107,114,128,.25);}
+.spill.cancelled{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25);}
+.bref{font-size:.7rem;font-family:monospace;font-weight:700;color:var(--txt3);letter-spacing:.08em;
+  background:rgba(255,255,255,.04);padding:2px 8px;border-radius:5px;}
+.seats-mini{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.smini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:6px;padding:2px 9px;font-size:.72rem;font-weight:700;color:var(--txt2);}
+.bcard-meta{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;}
+.bmeta-item{font-size:.8rem;color:var(--txt2);display:flex;align-items:center;gap:5px;}
+.bmeta-item strong{color:var(--txt1);}
+.bcard-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.bact{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;
+  font-size:.8rem;font-weight:700;font-family:'Inter',sans-serif;
+  cursor:pointer;text-decoration:none;transition:.2s;border:none;}
+.bact-red{background:rgba(229,9,20,.12);color:#ff6b6b;border:1px solid rgba(229,9,20,.25);}
+.bact-red:hover{background:rgba(229,9,20,.2);color:#ff6b6b;}
+.bact-glass{background:rgba(255,255,255,.05);color:var(--txt1);border:1px solid rgba(255,255,255,.1);}
+.bact-glass:hover{background:rgba(255,255,255,.09);color:var(--txt1);}
+/* Empty state */
+.empty-bk{text-align:center;padding:60px 20px;background:rgba(255,255,255,.02);
+  border:1px dashed rgba(255,255,255,.08);border-radius:18px;}
+.empty-bk .eicon{font-size:3.5rem;opacity:.4;margin-bottom:14px;}
+.empty-bk h3{font-size:1.05rem;font-weight:700;margin:0 0 8px;}
+.empty-bk p{color:var(--txt2);font-size:.875rem;margin:0 0 20px;}
+.btn-browse-emp{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;
+  background:linear-gradient(135deg,#e50914,#c40812);border:none;border-radius:10px;
+  color:#fff;font-size:.88rem;font-weight:700;cursor:pointer;text-decoration:none;transition:.2s;}
+.btn-browse-emp:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(229,9,20,.4);color:#fff;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="bookings-page">
+  <div class="page-hdr">
+    <h1>🎟 My Bookings</h1>
+    <a href="{% url 'home' %}" class="bact bact-red" style="padding:9px 20px;"><i class="fas fa-plus"></i>New Booking</a>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tbtn active" id="tab-upcoming" onclick="switchTab('upcoming',this)">
+      <i class="fas fa-circle" style="font-size:.5rem;color:#4ade80"></i>Upcoming <span class="tbadge">{{ active|length }}</span>
+    </button>
+    <button class="tbtn" id="tab-past" onclick="switchTab('past',this)">
+      <i class="fas fa-circle" style="font-size:.5rem;color:#6b7280"></i>Past <span class="tbadge">{{ past|length }}</span>
+    </button>
+    <button class="tbtn" id="tab-cancelled" onclick="switchTab('cancelled',this)">
+      <i class="fas fa-circle" style="font-size:.5rem;color:#f87171"></i>Cancelled <span class="tbadge">{{ cancelled|length }}</span>
+    </button>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="tpanel active" id="panel-upcoming">
+    {% if active %}{% for b in active %}
+    <div class="bcard upcoming">
+      <div class="bcard-top">
+        <div class="bmovie">
+          <h3>{{ b.show.movie.title }}</h3>
+          <p><i class="fas fa-building"></i>{{ b.show.screen.theatre.name }} · {{ b.show.screen.theatre.city }}</p>
+          <p><i class="fas fa-calendar-alt"></i>{{ b.show.show_date|date:"D, d M Y" }}</p>
+          <p><i class="fas fa-clock"></i>{{ b.show.show_time|time:"g:i A" }}</p>
+        </div>
+        <div class="bstatus">
+          <div class="spill confirmed">✓ CONFIRMED</div>
+          <div class="bref">{{ b.get_booking_ref }}</div>
+        </div>
+      </div>
+      <div class="seats-mini">{% for bs in b.booked_seats.all %}<span class="smini">{{ bs.seat.get_label }}</span>{% endfor %}</div>
+      <div class="bcard-meta">
+        <div class="bmeta-item">💰 <strong style="color:var(--red)">₹{{ b.total_amount }}</strong></div>
+        <div class="bmeta-item">💺 <strong>{{ b.booked_seats.count }}</strong> seat{{ b.booked_seats.count|pluralize }}</div>
+        <div class="bmeta-item">📅 Booked {{ b.booked_at|date:"d M Y" }}</div>
+      </div>
+      <div class="bcard-actions">
+        <a href="{% url 'ticket' b.booking_id %}" class="bact bact-red"><i class="fas fa-ticket-alt"></i>View Ticket</a>
+        <a href="{% url 'cancel_booking' b.booking_id %}" class="bact bact-glass"><i class="fas fa-times"></i>Cancel</a>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-bk">
+      <div class="eicon">🎬</div>
+      <h3>No upcoming bookings</h3>
+      <p>Book your next movie experience now!</p>
+      <a href="{% url 'home' %}" class="btn-browse-emp"><i class="fas fa-film"></i>Browse Movies</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- PAST -->
+  <div class="tpanel" id="panel-past">
+    {% if past %}{% for b in past %}
+    <div class="bcard past">
+      <div class="bcard-top">
+        <div class="bmovie">
+          <h3>{{ b.show.movie.title }}</h3>
+          <p><i class="fas fa-building"></i>{{ b.show.screen.theatre.name }} · {{ b.show.screen.theatre.city }}</p>
+          <p><i class="fas fa-calendar-alt"></i>{{ b.show.show_date|date:"D, d M Y" }} · {{ b.show.show_time|time:"g:i A" }}</p>
+        </div>
+        <div class="bstatus">
+          <div class="spill past">WATCHED</div>
+          <div class="bref">{{ b.get_booking_ref }}</div>
+        </div>
+      </div>
+      <div class="seats-mini">{% for bs in b.booked_seats.all %}<span class="smini">{{ bs.seat.get_label }}</span>{% endfor %}</div>
+      <div class="bcard-meta">
+        <div class="bmeta-item">💰 <strong>₹{{ b.total_amount }}</strong></div>
+        <div class="bmeta-item">💺 <strong>{{ b.booked_seats.count }}</strong> seat{{ b.booked_seats.count|pluralize }}</div>
+      </div>
+      <div class="bcard-actions">
+        <a href="{% url 'ticket' b.booking_id %}" class="bact bact-glass"><i class="fas fa-ticket-alt"></i>View Ticket</a>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}<div class="empty-bk"><div class="eicon">📅</div><h3>No past bookings yet</h3><p>Your watch history will appear here.</p></div>{% endif %}
+  </div>
+
+  <!-- CANCELLED -->
+  <div class="tpanel" id="panel-cancelled">
+    {% if cancelled %}{% for b in cancelled %}
+    <div class="bcard cancelled">
+      <div class="bcard-top">
+        <div class="bmovie">
+          <h3>{{ b.show.movie.title }}</h3>
+          <p><i class="fas fa-building"></i>{{ b.show.screen.theatre.name }} · {{ b.show.screen.theatre.city }}</p>
+          <p><i class="fas fa-calendar-alt"></i>{{ b.show.show_date|date:"D, d M Y" }}</p>
+        </div>
+        <div class="bstatus">
+          <div class="spill cancelled">✗ CANCELLED</div>
+          <div class="bref">{{ b.get_booking_ref }}</div>
+        </div>
+      </div>
+      <div class="bcard-meta">
+        <div class="bmeta-item">💰 <strong>₹{{ b.total_amount }}</strong></div>
+        {% if b.cancelled_at %}<div class="bmeta-item">🗓 Cancelled {{ b.cancelled_at|date:"d M Y" }}</div>{% endif %}
+      </div>
+      {% if b.cancellation_reason %}<p style="font-size:.78rem;color:var(--txt3);margin-top:4px;">Reason: {{ b.cancellation_reason }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% else %}<div class="empty-bk"><div class="eicon">✅</div><h3>No cancellations</h3><p>You haven't cancelled any bookings — great!</p></div>{% endif %}
+  </div>
+</div>
+<script>
+function switchTab(name, btn){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+</script>
+{% endblock %}

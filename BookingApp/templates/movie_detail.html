@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ movie.title }} – GrabYourPopcorn{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ════ BACKDROP HERO ════ */
+.movie-backdrop {
+  position:relative; min-height:520px;
+  display:flex; align-items:flex-end;
+  overflow:hidden;
+}
+.backdrop-img {
+  position:absolute; inset:0;
+  background-size:cover; background-position:center 20%;
+  filter:blur(2px) brightness(.5);
+  transform:scale(1.05);
+  transition:transform 8s ease;
+}
+.movie-backdrop:hover .backdrop-img { transform:scale(1); }
+.backdrop-overlay {
+  position:absolute; inset:0;
+  background:
+    linear-gradient(to right, rgba(8,8,16,.99) 0%, rgba(8,8,16,.7) 50%, rgba(8,8,16,.3) 100%),
+    linear-gradient(to top,   rgba(8,8,16,1)   0%, transparent 50%);
+}
+.backdrop-content {
+  position:relative; z-index:5;
+  padding:48px 64px 56px;
+  display:grid; grid-template-columns:240px 1fr;
+  gap:40px; width:100%; align-items:end;
+}
+/* Poster card */
+.detail-poster {
+  width:240px; border-radius:18px; overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.8);
+  border:2px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+  animation:posterReveal .7s ease both;
+}
+@keyframes posterReveal { from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)} }
+.detail-poster img { width:100%; display:block; }
+/* Movie info */
+.detail-info { animation:infoReveal .7s .15s ease both; }
+@keyframes infoReveal { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+.detail-badges { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.detail-title {
+  font-family:'Outfit',sans-serif; font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:900; line-height:1.05; margin-bottom:14px; letter-spacing:-.02em;
+}
+.detail-meta { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px; align-items:center; }
+.detail-meta-item {
+  display:flex; align-items:center; gap:7px;
+  font-size:.875rem; color:var(--txt2);
+}
+.detail-meta-item i { color:var(--txt3); font-size:.85rem; }
+.meta-sep { width:3px; height:3px; border-radius:50%; background:var(--txt3); }
+.detail-desc { color:rgba(255,255,255,.7); font-size:.95rem; line-height:1.75; max-width:620px; margin-bottom:24px; }
+.detail-actions { display:flex; gap:12px; flex-wrap:wrap; }
+
+/* ════ TABS ════ */
+.detail-tabs {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:0 64px; display:flex; gap:0; position:sticky; top:68px; z-index:100;
+}
+.tab-item {
+  padding:16px 20px; font-size:.88rem; font-weight:600; color:var(--txt2);
+  cursor:pointer; border-bottom:2px solid transparent; transition:.2s;
+  white-space:nowrap; display:flex; align-items:center; gap:7px;
+  border:none; background:none;
+}
+.tab-item:hover { color:var(--txt1); }
+.tab-item.active { color:var(--txt1); border-bottom-color:var(--red); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+/* ════ SHOWS SECTION ════ */
+.shows-section { padding:40px 64px; }
+.date-picker { display:flex; gap:10px; margin-bottom:32px; overflow-x:auto; padding-bottom:4px; }
+.date-card {
+  flex-shrink:0; width:74px; padding:12px 0;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; text-align:center; cursor:pointer; transition:.2s;
+  text-decoration:none;
+}
+.date-card:hover { border-color:rgba(229,9,20,.4); background:rgba(229,9,20,.06); }
+.date-card.active { background:linear-gradient(135deg,#e50914,#c40812); border-color:var(--red); box-shadow:0 4px 16px rgba(229,9,20,.4); }
+.date-day { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--txt3); margin-bottom:4px; }
+.date-card.active .date-day { color:rgba(255,255,255,.7); }
+.date-num { font-size:1.4rem; font-weight:800; font-family:'Outfit',sans-serif; color:var(--txt1); }
+.date-mon { font-size:.72rem; color:var(--txt2); margin-top:2px; }
+.date-card.active .date-mon { color:rgba(255,255,255,.7); }
+
+/* Theatre block */
+.theatre-block { margin-bottom:28px; }
+.theatre-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px;
+  background:rgba(255,255,255,.03); border:1px solid var(--border);
+  border-radius:14px 14px 0 0; cursor:pointer;
+}
+.theatre-name {
+  font-size:1rem; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+.theatre-city { font-size:.8rem; color:var(--txt2); font-weight:400; }
+.theatre-amenities { display:flex; gap:6px; flex-wrap:wrap; }
+.amenity-tag {
+  background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.2);
+  color:#93c5fd; font-size:.7rem; font-weight:600;
+  padding:3px 9px; border-radius:5px;
+}
+.shows-grid {
+  display:flex; flex-wrap:wrap; gap:10px;
+  padding:16px 20px;
+  background:rgba(255,255,255,.02); border:1px solid var(--border); border-top:none;
+  border-radius:0 0 14px 14px;
+}
+.show-slot {
+  padding:10px 18px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--border); background:var(--surface);
+  transition:.25s; text-decoration:none; display:flex; flex-direction:column; align-items:center;
+}
+.show-slot:hover { border-color:rgba(229,9,20,.5); background:rgba(229,9,20,.08); transform:translateY(-2px); }
+.show-slot.few-left { border-color:rgba(245,166,35,.4); }
+.show-slot.sold-out { opacity:.4; cursor:not-allowed; pointer-events:none; }
+.slot-time { font-size:.95rem; font-weight:800; font-family:'Outfit',sans-serif; }
+.slot-avail { font-size:.7rem; margin-top:3px; font-weight:600; }
+.slot-avail.ok   { color:#4ade80; }
+.slot-avail.few  { color:#fbbf24; }
+.slot-avail.none { color:#f87171; }
+.price-range { font-size:.68rem; color:var(--txt3); margin-top:2px; }
+
+.no-shows {
+  text-align:center; padding:40px; color:var(--txt2);
+  border:1px dashed var(--border); border-radius:14px;
+}
+
+/* ════ CAST / INFO ════ */
+.cast-section { padding:40px 64px; }
+.cast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:16px; }
+.cast-card { text-align:center; }
+.cast-avatar {
+  width:70px; height:70px; border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#ff4d2e);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; font-weight:700; color:#fff; margin:0 auto 8px;
+  box-shadow:0 4px 16px rgba(229,9,20,.3);
+}
+.cast-name { font-size:.78rem; font-weight:600; color:var(--txt2); text-align:center; }
+.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+.info-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:16px 18px;
+}
+.info-item .lbl { font-size:.72rem; font-weight:700; color:var(--txt3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+.info-item .val { font-size:.92rem; font-weight:600; }
+
+@media(max-width:900px){
+  .backdrop-content { grid-template-columns:1fr; padding:24px 20px 40px; }
+  .detail-poster { width:160px; margin:0 auto; }
+  .shows-section, .cast-section { padding:24px 20px; }
+  .detail-tabs { padding:0 20px; overflow-x:auto; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ════ BACKDROP HERO ════ -->
+<div class="movie-backdrop">
+  <div class="backdrop-img" style="background-image:url('{% static movie.poster_image %}');" id="backdropImg"></div>
+  <div class="backdrop-overlay"></div>
+  <div class="backdrop-content">
+    <div class="detail-poster">
+      <img src="{% static movie.poster_image %}" alt="{{ movie.title }}"
+           onerror="this.src='https://placehold.co/240x360/141422/e50914?text={{ movie.title|urlencode }}&font=outfit'">
+    </div>
+    <div class="detail-info">
+      <div class="detail-badges">
+        <span class="pill pill-red">{{ movie.genre }}</span>
+        <span class="pill pill-grey">{{ movie.rating }}</span>
+        {% if movie.is_featured %}<span class="pill pill-gold">⭐ Featured</span>{% endif %}
+        <span class="pill pill-grey">{{ movie.release_date|date:"Y" }}</span>
+      </div>
+      <h1 class="detail-title">{{ movie.title }}</h1>
+      <div class="detail-meta">
+        <div class="detail-meta-item"><i class="fas fa-clock"></i>{{ movie.get_duration_display_str }}</div>
+        <div class="meta-sep"></div>
+        <div class="detail-meta-item"><i class="fas fa-language"></i>{{ movie.languages }}</div>
+        <div class="meta-sep"></div>
+        <div class="detail-meta-item"><i class="fas fa-calendar-alt"></i>{{ movie.release_date|date:"d M Y" }}</div>
+        {% if movie.director %}
+        <div class="meta-sep"></div>
+        <div class="detail-meta-item"><i class="fas fa-video"></i>Dir. {{ movie.director }}</div>
+        {% endif %}
+      </div>
+      <p class="detail-desc">{{ movie.description }}</p>
+      <div class="detail-actions">
+        <a href="#shows" class="btn btn-red" id="bookNowBtn"><i class="fas fa-ticket-alt"></i>Book Tickets</a>
+        {% if movie.trailer_url %}
+        <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-ghost"><i class="fas fa-play"></i>Watch Trailer</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TABS ════ -->
+<div class="detail-tabs">
+  <button class="tab-item active" onclick="switchTab('shows',this)"><i class="fas fa-calendar-check"></i>Book Tickets</button>
+  <button class="tab-item" onclick="switchTab('cast',this)"><i class="fas fa-users"></i>Cast & Info</button>
+</div>
+
+<!-- ════ SHOWS TAB ════ -->
+<div class="tab-panel active" id="tab-shows">
+  <div class="shows-section" id="shows">
+    <!-- Date picker -->
+    <div class="date-picker">
+      {% for d in dates %}
+      <a href="?date={{ d|date:'Y-m-d' }}" class="date-card {% if d|date:'Y-m-d' == sel_date %}active{% endif %}">
+        <div class="date-day">{{ d|date:"D" }}</div>
+        <div class="date-num">{{ d|date:"d" }}</div>
+        <div class="date-mon">{{ d|date:"M" }}</div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Theatre show blocks -->
+    {% if theatres %}
+      {% for theatre, shows in theatres.items %}
+      <div class="theatre-block">
+        <div class="theatre-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'flex':'none'">
+          <div>
+            <div class="theatre-name">
+              <i class="fas fa-building" style="color:var(--red);font-size:.9rem"></i>
+              {{ theatre.name }}
+              <span class="theatre-city">· {{ theatre.city }}</span>
+            </div>
+            {% if theatre.amenities %}
+            <div class="theatre-amenities" style="margin-top:6px">
+              {% for a in theatre.amenities.split %}
+              <span class="amenity-tag">{{ a }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <i class="fas fa-chevron-down" style="color:var(--txt3);font-size:.8rem"></i>
+        </div>
+        <div class="shows-grid">
+          {% for show in shows %}
+          {% with avail=show.get_available_count %}
+          <a href="{% url 'select_seats' show.id %}"
+             class="show-slot {% if avail == 0 %}sold-out{% elif avail < 10 %}few-left{% endif %}">
+            <div class="slot-time">{{ show.show_time|time:"g:i A" }}</div>
+            <div class="slot-avail {% if avail == 0 %}none{% elif avail < 10 %}few{% else %}ok{% endif %}">
+              {% if avail == 0 %}Sold Out{% elif avail < 10 %}{{ avail }} left{% else %}Available{% endif %}
+            </div>
+            <div class="price-range">₹{{ show.price_economy }}–₹{{ show.price_recliner }}</div>
+          </a>
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="no-shows">
+      <i class="fas fa-calendar-times" style="font-size:2.5rem;color:var(--txt3);display:block;margin-bottom:12px"></i>
+      <p style="font-size:1rem;font-weight:600;margin-bottom:6px;">No shows available</p>
+      <p style="font-size:.875rem;">for {{ sel_date_obj|date:"D, d M Y" }}. Try another date.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ════ CAST & INFO TAB ════ -->
+<div class="tab-panel" id="tab-cast">
+  <div class="cast-section">
+    {% if movie.cast %}
+    <div style="margin-bottom:32px">
+      <div class="section-label" style="font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(229,9,20,.2);display:flex;align-items:center;justify-content:center;font-size:.8rem;">🎭</div>
+        Cast
+        <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+      </div>
+      <div class="cast-grid">
+        {% for actor in movie.cast.split|slice:":8" %}
+        <div class="cast-card">
+          <div class="cast-avatar">{{ actor|first|upper }}</div>
+          <div class="cast-name">{{ actor }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="margin-bottom:32px">
+      <div class="section-label" style="font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;font-size:.8rem;">ℹ️</div>
+        Movie Info
+        <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Genre</div><div class="val">{{ movie.genre }}</div></div>
+        <div class="info-item"><div class="lbl">Duration</div><div class="val">{{ movie.get_duration_display_str }}</div></div>
+        <div class="info-item"><div class="lbl">Language</div><div class="val">{{ movie.languages }}</div></div>
+        <div class="info-item"><div class="lbl">Certificate</div><div class="val">{{ movie.rating }}</div></div>
+        <div class="info-item"><div class="lbl">Release Date</div><div class="val">{{ movie.release_date|date:"d M Y" }}</div></div>
+        {% if movie.director %}
+        <div class="info-item"><div class="lbl">Director</div><div class="val">{{ movie.director }}</div></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+document.getElementById('bookNowBtn')?.addEventListener('click', e=>{
+  e.preventDefault();
+  document.getElementById('shows')?.scrollIntoView({behavior:'smooth'});
+  switchTab('shows', document.querySelector('.tab-item'));
+});
+</script>
+{% endblock %}

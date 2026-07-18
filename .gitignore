@@ -1,0 +1,33 @@
+# Django `.gitignore`
+
+# Database
+*.sqlite3
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS files
+.DS_Store
+Thumbs.db
+db.sqlite3-journal
+
+# Local envs / virtualenvs
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+projenv/
+
+# IDE files
+.vscode/
+.idea/
+
+# antigravity scratch
+scratch/
+.system_generated/
+*.log

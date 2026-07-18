@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  {%load static%}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Booking</title>
+  <script>
+    function seatconfirmation()
+      {
+        window.location.href="/seatconfirmation";
+      }
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f8f8f8;
+    }
+
+    header {
+      background-color: #fff;
+      padding: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .tags span {
+      background-color: #eee;
+      margin-right: 8px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .date-select button {
+      margin: 10px 5px 0 0;
+      padding: 8px 12px;
+      background-color: #d32f2f;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .show-section {
+      background-color: #fff;
+      padding: 20px;
+      margin-top: 15px;
+      border-radius: 6px;
+      box-shadow: 0 0 5px #ccc;
+    }
+
+    .show-section h2 {
+      margin-top: 0;
+    }
+
+    .showtimes button {
+      margin: 10px 10px 10px 0;
+      padding: 10px 16px;
+      border: 1px solid #4caf50;
+      color: #4caf50;
+      background: #e8f5e9;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .note {
+      font-size: 14px;
+      color: #757575;
+    }
+
+    .footer-msg {
+      text-align: center;
+      margin-top: 50px;
+      color: #888;
+    }
+
+    .footer-msg button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border: 1px solid #d32f2f;
+      background: none;
+      color: #d32f2f;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .active-date {
+      background-color: #b71c1c !important;
+    }
+
+    .active-showtime {
+      background-color: #388e3c !important;
+      color: white !important;
+      border: none !important;
+    }
+  </style>
+</head>
+<body>
+  <center>
+    <header>
+      <h1>Abigail - (English)</h1>
+      <div class="tags">
+        <span>UA13+</span><span>Action</span><span>Adventure</span><span>Fantasy</span><span>Sci-Fi</span>
+      </div>
+      <div class="date-select">
+        <button>Fri 11 JUL</button>
+        <button>Sat 12 JUL</button>
+        <button>Sun 13 JUL</button>
+        <button>Mon 14 JUL</button>
+        <button>Tue 15 JUL</button>
+      </div>
+    </header>
+    <section class="show-section">
+      <h2>Any Theatre Name</h2>
+      <div class="showtimes">
+        <button onclick="seatconfirmation()">11:00 AM</button>
+        <button onclick="seatconfirmation()">02:30 PM</button>
+        <button onclick="seatconfirmation()">09:30 PM</button>
+      </div>
+        <p class="note">Cancellation Not Available</p>
+    </section>
+  </center>
+  <script>
+    const dateButtons = document.querySelectorAll('.date-select button');
+    dateButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dateButtons.forEach(b => b.classList.remove('active-date'));
+        btn.classList.add('active-date');
+      });
+    });
+    const showtimeButtons = document.querySelectorAll('.showtimes button');
+    showtimeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        showtimeButtons.forEach(b => b.classList.remove('active-showtime'));
+        btn.classList.add('active-showtime');
+      });
+    });
+  </script>
+</body>
+</html>

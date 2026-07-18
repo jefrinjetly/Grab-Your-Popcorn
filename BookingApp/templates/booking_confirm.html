@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Confirm Booking – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.confirm-page{max-width:960px;margin:44px auto;padding:0 20px 60px;}
+.confirm-page > h1{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;margin-bottom:28px;
+  display:flex;align-items:center;gap:12px;}
+.confirm-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;}
+.ccard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:26px 28px;margin-bottom:18px;}
+.ccard h2{font-size:.75rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin:0 0 18px;display:flex;align-items:center;gap:8px;}
+/* Show info */
+.show-meta{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;}
+.movie-thumb-box{width:64px;height:90px;border-radius:10px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.06);}
+.show-details h3{font-family:'Outfit',sans-serif;font-size:1.15rem;font-weight:800;margin:0 0 7px;}
+.show-details p{color:var(--txt2);font-size:.83rem;margin:3px 0;display:flex;align-items:center;gap:6px;}
+.show-details p i{color:var(--txt3);font-size:.75rem;width:12px;}
+.drow{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.875rem;}
+.drow:last-child{border-bottom:none;}
+.drow .lbl{color:var(--txt2);}
+.drow .val{font-weight:600;}
+/* Seats */
+.seats-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.seat-chip-confirm{display:inline-flex;align-items:center;gap:5px;
+  background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);
+  border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:700;color:#ff6b6b;}
+/* Price */
+.price-total-row{display:flex;justify-content:space-between;align-items:center;
+  padding-top:14px;font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:900;}
+.price-total-row .amount{color:var(--red);}
+/* Pay button */
+.btn-pay{width:100%;padding:15px;background:linear-gradient(135deg,#e50914,#c40812);
+  border:none;border-radius:14px;color:#fff;font-size:1rem;font-weight:800;
+  font-family:'Inter',sans-serif;cursor:pointer;margin-top:18px;transition:.25s;
+  box-shadow:0 6px 24px rgba(229,9,20,.4);display:flex;align-items:center;justify-content:center;gap:9px;}
+.btn-pay:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 32px rgba(229,9,20,.55);}
+.btn-pay:disabled{opacity:.45;cursor:not-allowed;}
+.secure-row{display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:11px;font-size:.75rem;color:var(--txt3);}
+.secure-row i{color:var(--green);}
+.sim-notice{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);
+  border-radius:12px;padding:13px 16px;font-size:.8rem;color:#fbbf24;margin-top:14px;
+  display:flex;align-items:flex-start;gap:9px;line-height:1.5;}
+.policy-note{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;padding:13px 16px;font-size:.78rem;color:var(--txt3);margin-top:12px;line-height:1.6;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="confirm-page">
+  <h1>🎟 Booking Summary</h1>
+  <div class="confirm-grid">
+    <!-- LEFT -->
+    <div>
+      <div class="ccard">
+        <h2><i class="fas fa-film"></i>Show Details</h2>
+        <div class="show-meta">
+          <div class="movie-thumb-box">🎬</div>
+          <div class="show-details">
+            <h3>{{ show.movie.title }}</h3>
+            <p><i class="fas fa-calendar-alt"></i>{{ show.show_date|date:"D, d M Y" }}</p>
+            <p><i class="fas fa-clock"></i>{{ show.show_time|time:"g:i A" }}</p>
+            <p><i class="fas fa-building"></i>{{ show.screen.theatre.name }}, {{ show.screen.theatre.city }}</p>
+            <p><i class="fas fa-film"></i>{{ show.screen.name }}</p>
+          </div>
+        </div>
+        <h2 style="margin-top:4px;"><i class="fas fa-chair"></i>Your Seats</h2>
+        <div class="seats-wrap">
+          {% for d in seat_details %}
+          <div class="seat-chip-confirm">
+            <i class="fas fa-chair" style="font-size:.7rem"></i>
+            {{ d.label }} <small style="opacity:.7;">({{ d.type }})</small>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="drow"><span class="lbl">Rating</span><span class="val">{{ show.movie.rating }}</span></div>
+        <div class="drow"><span class="lbl">Duration</span><span class="val">{{ show.movie.get_duration_display_str }}</span></div>
+        <div class="drow"><span class="lbl">Language</span><span class="val">{{ show.movie.languages }}</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <div class="ccard">
+        <h2><i class="fas fa-receipt"></i>Price Breakdown</h2>
+        {% for d in seat_details %}
+        <div class="drow">
+          <span class="lbl">{{ d.label }} ({{ d.type }})</span>
+          <span class="val">₹{{ d.price }}</span>
+        </div>
+        {% endfor %}
+        <div class="drow"><span class="lbl">Subtotal</span><span class="val">₹{{ subtotal }}</span></div>
+        <div class="drow"><span class="lbl">Convenience Fee</span><span class="val">₹{{ convenience_fee }}</span></div>
+        <div class="price-total-row">
+          <span>Total</span><span class="amount">₹{{ total }}</span>
+        </div>
+
+        {% if razorpay_ok %}
+        <button class="btn-pay" id="pay-btn" onclick="startPayment()">
+          <i class="fas fa-credit-card"></i>Pay ₹{{ total }} Securely
+        </button>
+        {% else %}
+        <button class="btn-pay" id="pay-btn" onclick="simulatePayment()">
+          <i class="fas fa-ticket-alt"></i>Confirm Booking
+        </button>
+        <div class="sim-notice">
+          <i class="fas fa-info-circle" style="margin-top:1px;flex-shrink:0;"></i>
+          <span>Running in simulation mode. Add Razorpay test keys in settings.py to enable real payments.</span>
+        </div>
+        {% endif %}
+
+        <div class="secure-row"><i class="fas fa-lock"></i>256-bit SSL Secured · Instant Confirmation</div>
+        <div class="policy-note">📌 Cancellation allowed up to 2 hours before show time. Convenience fee is non-refundable.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if razorpay_ok %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+const BOOKING_TOTAL = {{ total }};
+const RAZORPAY_OK   = {{ razorpay_ok|yesno:"true,false" }};
+const CSRF_TOKEN    = "{{ csrf_token }}";
+
+async function startPayment(){
+  const btn = document.getElementById('pay-btn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Creating order…';
+  try {
+    const res  = await fetch("{% url 'create_order' %}", {method:'POST',headers:{'X-CSRFToken':CSRF_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({})});
+    const data = await res.json();
+    if(data.error){ alert('Error: '+data.error); reset(); return; }
+    if(data.simulation){ await verifyPayment({simulation:true,booking_id:data.booking_id}); return; }
+    const rzp = new Razorpay({
+      key:data.key, amount:data.amount, currency:'INR',
+      name:'GrabYourPopcorn', description:'Movie Ticket Booking', order_id:data.order_id,
+      prefill:{name:data.name,email:data.email,contact:data.phone}, theme:{color:'#e50914'},
+      handler: async r=>{ btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Verifying…'; await verifyPayment({...r,booking_id:data.booking_id,simulation:false}); },
+      modal:{ondismiss:reset}
+    });
+    rzp.open();
+  } catch(e){ alert('Something went wrong. Please try again.'); reset(); }
+}
+
+async function simulatePayment(){
+  const btn = document.getElementById('pay-btn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Processing…';
+  try {
+    const res = await fetch("{% url 'create_order' %}", {method:'POST',headers:{'X-CSRFToken':CSRF_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({})});
+    const data = await res.json();
+    if(data.error){ alert('Error: '+data.error); reset(); return; }
+    await verifyPayment({simulation:true,booking_id:data.booking_id});
+  } catch(e){ alert('Something went wrong.'); reset(); }
+}
+
+async function verifyPayment(payload){
+  const btn = document.getElementById('pay-btn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Confirming booking…';
+  const res  = await fetch("{% url 'verify_payment' %}", {method:'POST',headers:{'X-CSRFToken':CSRF_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data = await res.json();
+  if(data.status==='ok'){ window.location.href=data.redirect; }
+  else{ alert('Payment verification failed: '+(data.message||'Unknown error')); reset(); }
+}
+
+function reset(){
+  const btn = document.getElementById('pay-btn');
+  btn.disabled=false;
+  btn.innerHTML = RAZORPAY_OK
+    ? '<i class="fas fa-credit-card"></i>Pay ₹'+BOOKING_TOTAL+' Securely'
+    : '<i class="fas fa-ticket-alt"></i>Confirm Booking';
+}
+</script>
+{% endblock %}

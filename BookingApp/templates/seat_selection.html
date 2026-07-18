@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Select Seats – {{ show.movie.title }} – GrabYourPopcorn{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ════ LAYOUT ════ */
+.seat-page {
+  display:grid; grid-template-columns:1fr 360px;
+  min-height:calc(100vh - 68px);
+  background:var(--bg);
+}
+
+/* ════ MAIN (LEFT) ════ */
+.seat-main { padding:32px 40px; overflow-y:auto; }
+.seat-header { margin-bottom:28px; }
+.seat-breadcrumb {
+  display:flex; align-items:center; gap:8px;
+  font-size:.8rem; color:var(--txt3); margin-bottom:10px;
+}
+.seat-breadcrumb a { color:var(--txt3); transition:.15s; }
+.seat-breadcrumb a:hover { color:var(--red); }
+.seat-movie-title { font-family:'Outfit',sans-serif; font-size:1.6rem; font-weight:900; margin-bottom:6px; }
+.seat-show-info { display:flex; flex-wrap:wrap; gap:12px; }
+.seat-show-chip {
+  display:flex; align-items:center; gap:6px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:6px 12px; font-size:.82rem; color:var(--txt2);
+}
+.seat-show-chip i { color:var(--txt3); font-size:.8rem; }
+
+/* ════ SCREEN ════ */
+.screen-wrap { margin:28px 0; text-align:center; }
+.screen-3d {
+  display:inline-block; width:min(100%,500px);
+  height:14px; background:linear-gradient(to bottom,rgba(255,255,255,.25),rgba(255,255,255,.05));
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow:0 -8px 40px rgba(255,255,255,.12), 0 0 80px rgba(229,9,20,.15);
+  margin-bottom:6px; position:relative;
+}
+.screen-3d::after {
+  content:''; position:absolute; bottom:-4px; left:10%; right:10%;
+  height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+}
+.screen-label { font-size:.72rem; font-weight:700; letter-spacing:.14em; color:var(--txt3); text-transform:uppercase; }
+.viewing-area { font-size:.7rem; color:var(--txt3); margin-top:14px; opacity:.7; }
+
+/* ════ SEAT GRID ════ */
+.seat-grid-wrap { margin-top:16px; overflow-x:auto; padding-bottom:16px; }
+.seat-row { display:flex; align-items:center; gap:8px; margin-bottom:7px; justify-content:center; }
+.row-label {
+  width:24px; flex-shrink:0; text-align:center;
+  font-size:.72rem; font-weight:800; color:var(--txt3); font-family:'Outfit',sans-serif;
+}
+.seat {
+  width:32px; height:28px; border-radius:6px 6px 3px 3px;
+  cursor:pointer; transition:.18s; flex-shrink:0;
+  position:relative; border:1px solid transparent;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.6rem; font-weight:700;
+}
+.seat::before {
+  content:''; position:absolute; top:0; left:2px; right:2px;
+  height:4px; border-radius:3px 3px 0 0; background:rgba(255,255,255,.08);
+}
+/* Seat types */
+.seat.economy  { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.1); color:var(--txt3); }
+.seat.premium  { background:rgba(59,130,246,.1);   border-color:rgba(59,130,246,.2);  color:#60a5fa; }
+.seat.recliner { background:rgba(245,166,35,.1);   border-color:rgba(245,166,35,.25); color:#fbbf24; }
+/* Seat states */
+.seat.booked   { background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.06); cursor:not-allowed; opacity:.4; }
+.seat.booked::after { content:'✕'; font-size:.55rem; color:var(--txt3); }
+.seat.selected.economy  { background:linear-gradient(135deg,#22c55e,#16a34a); border-color:#22c55e; color:#fff; box-shadow:0 0 12px rgba(34,197,94,.5); }
+.seat.selected.premium  { background:linear-gradient(135deg,#3b82f6,#2563eb); border-color:#3b82f6; color:#fff; box-shadow:0 0 12px rgba(59,130,246,.5); }
+.seat.selected.recliner { background:linear-gradient(135deg,#f59e0b,#d97706); border-color:#f59e0b; color:#fff; box-shadow:0 0 12px rgba(245,158,11,.5); }
+/* Hover (unbooked, unselected) */
+.seat:not(.booked):not(.selected):hover {
+  transform:scale(1.18) translateY(-3px);
+  box-shadow:0 6px 20px rgba(229,9,20,.3);
+  border-color:rgba(229,9,20,.5);
+  z-index:10;
+}
+.seat-gap { width:16px; flex-shrink:0; }
+
+/* ════ LEGEND ════ */
+.legend {
+  display:flex; flex-wrap:wrap; gap:16px; justify-content:center;
+  margin-top:20px; padding:16px 24px;
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+}
+.legend-item { display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--txt2); }
+.legend-box { width:20px; height:18px; border-radius:4px; border:1px solid transparent; }
+
+/* ════ SIDEBAR (RIGHT) ════ */
+.seat-sidebar {
+  background:var(--bg2); border-left:1px solid var(--border);
+  padding:28px 24px; display:flex; flex-direction:column; gap:20px;
+  position:sticky; top:68px; height:calc(100vh - 68px); overflow-y:auto;
+}
+.sidebar-section {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+.sidebar-section h3 {
+  font-size:.78rem; font-weight:700; color:var(--txt3);
+  text-transform:uppercase; letter-spacing:.07em; margin-bottom:16px;
+  display:flex; align-items:center; gap:7px;
+}
+/* Price type selector */
+.price-types { display:flex; flex-direction:column; gap:8px; }
+.price-type {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 14px; border-radius:10px; border:1px solid var(--border);
+  background:rgba(255,255,255,.02); font-size:.85rem; transition:.2s;
+}
+.price-type .type-name { display:flex; align-items:center; gap:9px; font-weight:600; }
+.type-dot { width:10px; height:10px; border-radius:3px; }
+.type-dot.economy  { background:#6b7280; }
+.type-dot.premium  { background:#3b82f6; }
+.type-dot.recliner { background:#f59e0b; }
+.price-type .price-val { font-weight:800; font-family:'Outfit',sans-serif; font-size:.95rem; }
+
+/* Selected seats list */
+.selected-list { min-height:60px; }
+.selected-seat-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.25);
+  border-radius:7px; padding:4px 10px; font-size:.78rem; font-weight:700; color:#4ade80;
+  margin:3px; animation:tagPop .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes tagPop { from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)} }
+.selected-seat-tag .remove-seat {
+  cursor:pointer; color:#4ade80; opacity:.6; font-size:.85rem; margin-left:2px;
+  background:none; border:none; padding:0; line-height:1;
+}
+.selected-seat-tag .remove-seat:hover { opacity:1; }
+.empty-selection { color:var(--txt3); font-size:.83rem; text-align:center; padding:14px 0; }
+
+/* Price breakdown */
+.price-row { display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:8px; }
+.price-row .lbl { color:var(--txt2); }
+.price-total { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:800; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.price-total .amount { color:var(--red); font-family:'Outfit',sans-serif; }
+
+/* Proceed button */
+.btn-proceed {
+  width:100%; padding:15px; background:linear-gradient(135deg,#e50914,#c40812);
+  border:none; border-radius:14px; color:#fff;
+  font-size:1rem; font-weight:800; font-family:'Inter',sans-serif;
+  cursor:pointer; transition:.25s; letter-spacing:.03em;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 6px 24px rgba(229,9,20,.4);
+}
+.btn-proceed:disabled { opacity:.4; cursor:not-allowed; transform:none !important; box-shadow:none; }
+.btn-proceed:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(229,9,20,.55); }
+.max-label { font-size:.75rem; color:var(--txt3); text-align:center; }
+
+/* Seat count badge on button */
+.proceed-count {
+  background:rgba(255,255,255,.25); border-radius:20px;
+  padding:2px 8px; font-size:.78rem;
+}
+
+@media(max-width:900px){
+  .seat-page { grid-template-columns:1fr; }
+  .seat-sidebar { position:fixed; bottom:0; left:0; right:0;
+    height:auto; max-height:55vh; border-radius:24px 24px 0 0;
+    border:1px solid var(--border); z-index:200; flex-direction:column;
+    transform:translateY(calc(100% - 80px)); transition:.35s;
+  }
+  .seat-sidebar.expanded { transform:translateY(0); }
+  .seat-main { padding:20px; padding-bottom:100px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="seat-page">
+  <!-- ════ LEFT: SEAT MAP ════ -->
+  <div class="seat-main">
+    <div class="seat-header">
+      <div class="seat-breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <i class="fas fa-chevron-right" style="font-size:.65rem"></i>
+        <a href="{% url 'movie_detail' show.movie.id %}">{{ show.movie.title }}</a>
+        <i class="fas fa-chevron-right" style="font-size:.65rem"></i>
+        <span>Select Seats</span>
+      </div>
+      <h1 class="seat-movie-title">{{ show.movie.title }}</h1>
+      <div class="seat-show-info">
+        <div class="seat-show-chip"><i class="fas fa-building"></i>{{ show.screen.theatre.name }}</div>
+        <div class="seat-show-chip"><i class="fas fa-calendar-alt"></i>{{ show.show_date|date:"D, d M Y" }}</div>
+        <div class="seat-show-chip"><i class="fas fa-clock"></i>{{ show.show_time|time:"g:i A" }}</div>
+        <div class="seat-show-chip"><i class="fas fa-film"></i>{{ show.screen.name }}</div>
+      </div>
+    </div>
+
+    <!-- Screen visual -->
+    <div class="screen-wrap">
+      <div class="screen-3d"></div>
+      <div class="screen-label">SCREEN</div>
+      <div class="viewing-area">All eyes this way</div>
+    </div>
+
+    <!-- Seat grid -->
+    <div class="seat-grid-wrap">
+      {% for row_label, seats in rows.items %}
+      <div class="seat-row">
+        <div class="row-label">{{ row_label }}</div>
+        {% for seat in seats %}
+          {% if forloop.counter == 4 or forloop.counter == 10 %}
+          <div class="seat-gap"></div>
+          {% endif %}
+          <div class="seat {{ seat.type|lower }} {% if seat.booked %}booked{% endif %}"
+               id="seat-{{ seat.id }}"
+               data-id="{{ seat.id }}"
+               data-type="{{ seat.type }}"
+               data-label="{{ seat.label }}"
+               data-price="{{ seat.price }}"
+               {% if not seat.booked %}onclick="toggleSeat(this)"{% endif %}
+               title="{% if seat.booked %}{{ seat.label }} – Booked{% else %}{{ seat.label }} – {{ seat.type }} – ₹{{ seat.price }}{% endif %}">
+          </div>
+        {% endfor %}
+        <div class="row-label">{{ row_label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-box" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)"></div>Economy
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.2)"></div>Premium
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:rgba(245,166,35,.1);border-color:rgba(245,166,35,.25)"></div>Recliner
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#22c55e"></div>Selected
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.06);opacity:.4"></div>Booked
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ RIGHT: SIDEBAR ════ -->
+  <div class="seat-sidebar" id="seatSidebar">
+    <!-- Prices -->
+    <div class="sidebar-section">
+      <h3><i class="fas fa-tags"></i>Seat Prices</h3>
+      <div class="price-types">
+        <div class="price-type">
+          <div class="type-name"><div class="type-dot economy"></div>Economy</div>
+          <div class="price-val">₹{{ prices.Economy }}</div>
+        </div>
+        <div class="price-type">
+          <div class="type-name"><div class="type-dot premium"></div>Premium</div>
+          <div class="price-val">₹{{ prices.Premium }}</div>
+        </div>
+        <div class="price-type">
+          <div class="type-name"><div class="type-dot recliner"></div>Recliner</div>
+          <div class="price-val">₹{{ prices.Recliner }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected seats -->
+    <div class="sidebar-section" style="flex:1">
+      <h3><i class="fas fa-chair"></i>Selected Seats <span id="selectedCount" style="background:rgba(229,9,20,.2);color:#ff6b6b;padding:1px 8px;border-radius:10px;font-size:.7rem;">0</span></h3>
+      <div class="selected-list" id="selectedList">
+        <div class="empty-selection" id="emptyMsg">No seats selected yet.<br>Click on a seat to select.</div>
+      </div>
+    </div>
+
+    <!-- Price breakdown -->
+    <div class="sidebar-section">
+      <h3><i class="fas fa-receipt"></i>Summary</h3>
+      <div class="price-row"><span class="lbl">Subtotal</span><span id="subtotalVal">₹0</span></div>
+      <div class="price-row"><span class="lbl">Convenience fee</span><span id="feeVal">₹0</span></div>
+      <div class="price-total"><span>Total</span><span class="amount" id="totalVal">₹0</span></div>
+    </div>
+
+    <!-- Proceed -->
+    <div>
+      <div class="max-label" id="maxLabel">Select up to 8 seats</div>
+      <form method="POST" action="{% url 'booking_confirm' show.id %}" id="seatForm" style="margin-top:8px">
+        {% csrf_token %}
+        <div id="seatInputs"></div>
+        <button type="submit" class="btn-proceed" id="proceedBtn" disabled>
+          <i class="fas fa-ticket-alt"></i>
+          Proceed to Checkout
+          <span class="proceed-count" id="proceedCount">0</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRICES = {{ prices_json|safe }};
+const MAX_SEATS = 8;
+let selected = {};
+
+function toggleSeat(el) {
+  const id    = el.dataset.id;
+  const type  = el.dataset.type;
+  const label = el.dataset.label;
+  const price = parseFloat(el.dataset.price);
+
+  if(selected[id]) {
+    delete selected[id];
+    el.classList.remove('selected');
+  } else {
+    if(Object.keys(selected).length >= MAX_SEATS) {
+      showMaxWarning(); return;
+    }
+    selected[id] = { type, label, price };
+    el.classList.add('selected');
+  }
+  updateSidebar();
+}
+
+function updateSidebar() {
+  const seats = Object.entries(selected);
+  const count = seats.length;
+  const subtotal = seats.reduce((s,[,v])=>s+v.price, 0);
+  const fee = +(subtotal * 0.02 + (count>0?15:0)).toFixed(2);
+  const total = +(subtotal + fee).toFixed(2);
+
+  // Count badge
+  document.getElementById('selectedCount').textContent = count;
+  document.getElementById('proceedCount').textContent  = count;
+
+  // Selected tags
+  const list = document.getElementById('selectedList');
+  const inputs = document.getElementById('seatInputs');
+  list.innerHTML = '';
+  inputs.innerHTML = '';
+  document.getElementById('emptyMsg')?.remove();
+
+  if(count === 0) {
+    list.innerHTML = '<div class="empty-selection" id="emptyMsg">No seats selected yet.<br>Click on a seat to select.</div>';
+  } else {
+    seats.forEach(([id,{label,type}])=>{
+      const tag = document.createElement('div');
+      tag.className = 'selected-seat-tag';
+      tag.innerHTML = `<i class="fas fa-chair" style="font-size:.7rem"></i>${label} <small style="opacity:.7">(${type})</small><button class="remove-seat" onclick="removeSeat('${id}')">✕</button>`;
+      list.appendChild(tag);
+      const inp = document.createElement('input');
+      inp.type='hidden'; inp.name='seat_ids'; inp.value=id;
+      inputs.appendChild(inp);
+    });
+  }
+
+  // Prices
+  document.getElementById('subtotalVal').textContent = '₹'+subtotal.toFixed(2);
+  document.getElementById('feeVal').textContent      = '₹'+fee.toFixed(2);
+  document.getElementById('totalVal').textContent    = '₹'+total.toFixed(2);
+
+  // Proceed btn
+  const btn = document.getElementById('proceedBtn');
+  btn.disabled = count === 0;
+
+  // Max label
+  const lbl = document.getElementById('maxLabel');
+  lbl.textContent = count>0 ? `${count} of ${MAX_SEATS} seats selected` : `Select up to ${MAX_SEATS} seats`;
+  lbl.style.color = count===MAX_SEATS ? '#fbbf24' : '';
+}
+
+function removeSeat(id) {
+  delete selected[id];
+  const el = document.getElementById('seat-'+id);
+  el?.classList.remove('selected');
+  updateSidebar();
+}
+
+function showMaxWarning() {
+  const lbl = document.getElementById('maxLabel');
+  lbl.textContent = `Maximum ${MAX_SEATS} seats allowed!`;
+  lbl.style.color = '#f87171';
+  setTimeout(()=>updateSidebar(), 2000);
+}
+
+// Mobile sidebar expand toggle
+const sidebar = document.getElementById('seatSidebar');
+if(window.innerWidth <= 900){
+  sidebar.addEventListener('click', ()=>sidebar.classList.toggle('expanded'));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Ticket – {{ booking.show.movie.title }} – GrabYourPopcorn{% endblock %}
+{% block extra_css %}
+<style>
+.ticket-page{max-width:640px;margin:44px auto;padding:0 20px 60px;}
+.ticket-page > .page-actions{display:flex;gap:10px;margin-bottom:24px;justify-content:flex-end;}
+.tact{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:10px;
+  font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:.2s;border:none;}
+.tact-ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--txt1);}
+.tact-ghost:hover{background:rgba(255,255,255,.1);color:var(--txt1);}
+.tact-red{background:linear-gradient(135deg,#e50914,#c40812);color:#fff;box-shadow:0 4px 16px rgba(229,9,20,.35);}
+.tact-red:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(229,9,20,.5);color:#fff;}
+
+/* THE TICKET */
+.ticket{border-radius:24px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6);
+  border:1px solid rgba(255,255,255,.07);
+  animation:ticketReveal .6s cubic-bezier(.34,1.3,.64,1) both;}
+@keyframes ticketReveal{from{opacity:0;transform:scale(.9) rotateX(8deg)}to{opacity:1;transform:none}}
+
+/* Header / movie strip */
+.ticket-top{background:linear-gradient(135deg,#1a0010,#0e0e1c);padding:28px 32px;
+  border-bottom:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden;}
+.ticket-top::before{content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;
+  border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,.18),transparent 65%);}
+.ticket-logo{font-family:'Outfit',sans-serif;font-size:.7rem;font-weight:900;color:rgba(255,255,255,.35);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;}
+.ticket-movie-name{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;
+  line-height:1.1;margin:0 0 10px;position:relative;z-index:1;}
+.ticket-genre{display:inline-flex;align-items:center;gap:5px;
+  background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.3);
+  color:#ff6b6b;padding:3px 11px;border-radius:20px;font-size:.72rem;font-weight:700;
+  letter-spacing:.04em;margin-bottom:16px;position:relative;z-index:1;}
+.ticket-show-chips{display:flex;flex-wrap:wrap;gap:7px;position:relative;z-index:1;}
+.tsc{display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;padding:5px 12px;font-size:.78rem;color:var(--txt2);}
+.tsc i{color:var(--txt3);font-size:.75rem;}
+
+/* Body */
+.ticket-body{background:rgba(14,14,22,.98);padding:26px 32px;}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;
+  padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.875rem;}
+.trow:last-child{border-bottom:none;}
+.trow .lbl{color:var(--txt3);font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;margin-right:10px;}
+.trow .val{font-weight:700;text-align:right;}
+
+/* Perforated tear */
+.tear{display:flex;align-items:center;margin:0 -1px;position:relative;}
+.tear::before,.tear::after{content:'';width:26px;height:26px;border-radius:50%;
+  background:var(--bg);border:1px solid rgba(255,255,255,.07);flex-shrink:0;}
+.tear-dashes{flex:1;border:none;border-top:2px dashed rgba(255,255,255,.08);}
+
+/* Barcode */
+.ticket-foot{background:rgba(14,14,22,.98);padding:20px 32px 28px;text-align:center;}
+.barcode-wrap{background:#fff;border-radius:12px;padding:12px 20px 8px;display:inline-block;margin-bottom:10px;}
+.barcode-bars{display:flex;align-items:flex-end;gap:1.5px;height:52px;justify-content:center;}
+.barcode-bars span{background:#111;border-radius:1px;}
+.barcode-text{font-family:monospace;font-size:.65rem;color:#333;letter-spacing:.12em;margin-top:5px;}
+.booking-ref-txt{font-family:monospace;font-size:.75rem;font-weight:700;color:var(--txt3);
+  letter-spacing:.14em;margin-top:6px;}
+.status-badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+  background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+  border-radius:20px;padding:5px 16px;font-size:.78rem;font-weight:700;color:#4ade80;}
+.status-badge.cancelled{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#f87171;}
+
+@media print{
+  .page-actions,.navbar,.footer-grid,footer,.toast-stack{display:none!important;}
+  .ticket{box-shadow:none;border:1px solid #ccc;}
+  body{background:#fff!important;}
+  .ticket-top{background:#111!important;}
+  .ticket-body,.ticket-foot{background:#fff!important;color:#111!important;}
+  .trow .lbl{color:#666!important;}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ticket-page">
+  <div class="page-actions">
+    <a href="{% url 'my_bookings' %}" class="tact tact-ghost"><i class="fas fa-arrow-left"></i>My Bookings</a>
+    <button onclick="window.print()" class="tact tact-ghost"><i class="fas fa-print"></i>Print</button>
+    {% if booking.status == 'confirmed' %}
+    <a href="{% url 'cancel_booking' booking.booking_id %}" class="tact tact-ghost" style="color:#f87171;border-color:rgba(239,68,68,.25);">
+      <i class="fas fa-times"></i>Cancel
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="ticket" id="printTicket">
+    <!-- TOP STRIP -->
+    <div class="ticket-top">
+      <div class="ticket-logo">🍿 GrabYourPopcorn</div>
+      <h2 class="ticket-movie-name">{{ booking.show.movie.title }}</h2>
+      <div class="ticket-genre">{{ booking.show.movie.genre }} · {{ booking.show.movie.rating }}</div>
+      <div class="ticket-show-chips">
+        <div class="tsc"><i class="fas fa-calendar-alt"></i>{{ booking.show.show_date|date:"D, d M Y" }}</div>
+        <div class="tsc"><i class="fas fa-clock"></i>{{ booking.show.show_time|time:"g:i A" }}</div>
+        <div class="tsc"><i class="fas fa-building"></i>{{ booking.show.screen.theatre.name }}</div>
+        <div class="tsc"><i class="fas fa-map-marker-alt"></i>{{ booking.show.screen.theatre.city }}</div>
+        <div class="tsc"><i class="fas fa-film"></i>{{ booking.show.screen.name }}</div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="ticket-body">
+      <div class="trow">
+        <span class="lbl">Passenger</span>
+        <span class="val">{{ booking.user.get_full_name|default:booking.user.username }}</span>
+      </div>
+      <div class="trow">
+        <span class="lbl">Seats</span>
+        <span class="val" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;">
+          {% for bs in booking.booked_seats.all %}
+          <span style="background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);border-radius:6px;padding:2px 9px;font-size:.75rem;font-weight:700;color:#ff6b6b;">
+            {{ bs.seat.get_label }}
+          </span>
+          {% endfor %}
+        </span>
+      </div>
+      <div class="trow">
+        <span class="lbl">Total Paid</span>
+        <span class="val" style="color:var(--red);font-size:1.05rem;">₹{{ booking.total_amount }}</span>
+      </div>
+      <div class="trow">
+        <span class="lbl">Duration</span>
+        <span class="val">{{ booking.show.movie.get_duration_display_str }}</span>
+      </div>
+      <div class="trow">
+        <span class="lbl">Language</span>
+        <span class="val">{{ booking.show.movie.languages }}</span>
+      </div>
+    </div>
+
+    <!-- PERFORATED TEAR -->
+    <div class="tear">
+      <div class="tear-dashes"></div>
+    </div>
+
+    <!-- BARCODE FOOT -->
+    <div class="ticket-foot">
+      <div class="barcode-wrap">
+        <div class="barcode-bars" id="barcodeEl"></div>
+        <div class="barcode-text">{{ booking.get_booking_ref }}</div>
+      </div>
+      <div class="booking-ref-txt">BOOKING ID · {{ booking.booking_id|upper }}</div>
+      <div>
+        {% if booking.status == 'confirmed' %}
+        <div class="status-badge"><i class="fas fa-circle-check"></i>Confirmed · Ready to Show</div>
+        {% elif booking.status == 'cancelled' %}
+        <div class="status-badge cancelled"><i class="fas fa-times-circle"></i>Cancelled</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Generate random-looking barcode bars
+const bc = document.getElementById('barcodeEl');
+if(bc){
+  const pattern = [3,1,2,1,4,1,1,2,3,1,2,1,1,3,1,4,2,1,3,1,1,2,4,1,2,3,1,1,2,4];
+  pattern.forEach((w,i)=>{
+    const b=document.createElement('span');
+    b.style.width = w+'px';
+    b.style.height = (i%5===0?52:i%3===0?44:36)+'px';
+    bc.appendChild(b);
+  });
+}
+</script>
+{% endblock %}
